@@ -1160,21 +1160,20 @@ struct Script
       /* Map the retained features of the default langsys once, instead of
        * in every compare() below: visitLangsys() only charges for the
        * features of the langsys being compared against it. */
-      hb_vector_t<unsigned> d_features;
-      if (c->visitLangsys (d.get_feature_count ())) {
-        d.collect_features (c);
+      if (!c->visitLangsys (d.get_feature_count ())) return;
+      d.collect_features (c);
 
-        + hb_iter (d.featureIndex)
-        | hb_filter (c->duplicate_feature_map)
-        | hb_map (c->duplicate_feature_map)
-        | hb_sink (d_features)
-        ;
-      }
+      hb_vector_t<unsigned> d_features;
+      + hb_iter (d.featureIndex)
+      | hb_filter (c->duplicate_feature_map)
+      | hb_map (c->duplicate_feature_map)
+      | hb_sink (d_features)
+      ;
 
       for (auto _ : + hb_enumerate (langSys))
       {
         const LangSys& l = this+_.second.offset;
-        if (!c->visitLangsys (l.get_feature_count ())) continue;
+        if (!c->visitLangsys (l.get_feature_count ())) break;
         if (likely (!d_features.in_error ()) &&
             l.compare (d, d_features.as_array (), c->duplicate_feature_map)) continue;
 
