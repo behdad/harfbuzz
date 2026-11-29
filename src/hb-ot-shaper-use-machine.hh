@@ -118,7 +118,7 @@ static const unsigned char _use_syllable_machine_trans_keys[] = {
 	14u, 46u, 14u, 14u, 14u, 48u, 14u, 48u, 14u, 48u, 1u, 14u, 14u, 48u, 14u, 53u, 
 	14u, 53u, 14u, 53u, 14u, 53u, 12u, 53u, 14u, 53u, 12u, 53u, 12u, 53u, 12u, 53u, 
 	11u, 56u, 1u, 14u, 1u, 48u, 4u, 14u, 13u, 14u, 1u, 56u, 14u, 42u, 14u, 42u, 
-	1u, 5u, 14u, 55u, 14u, 51u, 14u, 52u, 14u, 54u, 11u, 56u, 49u, 51u, 0
+	1u, 5u, 14u, 55u, 14u, 51u, 14u, 52u, 14u, 54u, 11u, 56u, 0
 };
 
 static const char _use_syllable_machine_key_spans[] = {
@@ -137,7 +137,7 @@ static const char _use_syllable_machine_key_spans[] = {
 	33, 1, 35, 35, 35, 14, 35, 40, 
 	40, 40, 40, 42, 40, 42, 42, 42, 
 	46, 14, 48, 11, 2, 56, 29, 29, 
-	5, 42, 38, 39, 41, 46, 3
+	5, 42, 38, 39, 41, 46
 };
 
 static const short _use_syllable_machine_index_offsets[] = {
@@ -156,7 +156,7 @@ static const short _use_syllable_machine_index_offsets[] = {
 	3414, 3448, 3450, 3486, 3522, 3558, 3573, 3609, 
 	3650, 3691, 3732, 3773, 3816, 3857, 3900, 3943, 
 	3986, 4033, 4048, 4097, 4109, 4112, 4169, 4199, 
-	4229, 4235, 4278, 4317, 4357, 4399, 4446
+	4229, 4235, 4278, 4317, 4357, 4399
 };
 
 static const unsigned char _use_syllable_machine_indicies[] = {
@@ -714,9 +714,8 @@ static const unsigned char _use_syllable_machine_indicies[] = {
 	37, 37, 41, 42, 43, 44, 45, 46, 
 	47, 48, 49, 38, 50, 51, 52, 53, 
 	37, 54, 55, 56, 37, 57, 58, 37, 
-	59, 60, 61, 62, 59, 33, 37, 145, 
-	37, 63, 37, 37, 62, 37, 33, 146, 
-	145, 146, 0
+	59, 60, 61, 62, 59, 33, 37, 34, 
+	37, 63, 37, 37, 62, 37, 0
 };
 
 static const char _use_syllable_machine_trans_targs[] = {
@@ -738,7 +737,7 @@ static const char _use_syllable_machine_trans_targs[] = {
 	70, 71, 72, 85, 67, 68, 69, 86, 
 	87, 88, 73, 74, 80, 0, 101, 0, 
 	102, 108, 116, 0, 0, 0, 122, 123, 
-	124, 126, 0
+	124
 };
 
 static const char _use_syllable_machine_trans_actions[] = {
@@ -760,7 +759,7 @@ static const char _use_syllable_machine_trans_actions[] = {
 	0, 0, 0, 0, 0, 0, 0, 0, 
 	0, 0, 0, 0, 0, 19, 0, 20, 
 	0, 0, 0, 21, 22, 23, 0, 0, 
-	0, 0, 24
+	0
 };
 
 static const char _use_syllable_machine_to_state_actions[] = {
@@ -779,7 +778,7 @@ static const char _use_syllable_machine_to_state_actions[] = {
 	0, 0, 0, 0, 0, 0, 0, 0, 
 	0, 0, 0, 0, 0, 0, 0, 0, 
 	0, 0, 0, 0, 0, 0, 0, 0, 
-	0, 0, 0, 0, 0, 0, 0
+	0, 0, 0, 0, 0, 0
 };
 
 static const char _use_syllable_machine_from_state_actions[] = {
@@ -798,7 +797,7 @@ static const char _use_syllable_machine_from_state_actions[] = {
 	0, 0, 0, 0, 0, 0, 0, 0, 
 	0, 0, 0, 0, 0, 0, 0, 0, 
 	0, 0, 0, 0, 0, 0, 0, 0, 
-	0, 0, 0, 0, 0, 0, 0
+	0, 0, 0, 0, 0, 0
 };
 
 static const short _use_syllable_machine_eof_trans[] = {
@@ -817,7 +816,7 @@ static const short _use_syllable_machine_eof_trans[] = {
 	134, 136, 134, 134, 134, 134, 134, 134, 
 	134, 134, 134, 134, 134, 134, 134, 134, 
 	134, 134, 134, 134, 134, 134, 134, 134, 
-	140, 141, 141, 141, 141, 38, 147
+	140, 141, 141, 141, 141, 38
 };
 
 static const int use_syllable_machine_start = 0;
@@ -831,7 +830,7 @@ static const int use_syllable_machine_en_main = 0;
 
 
 
-#line 189 "hb-ot-shaper-use-machine.rl"
+#line 187 "hb-ot-shaper-use-machine.rl"
 
 
 #define found_syllable(syllable_type) \
@@ -841,24 +840,6 @@ static const int use_syllable_machine_en_main = 0;
       info[i].syllable() = (syllable_serial << 4) | syllable_type; \
     syllable_serial++; \
     if (syllable_serial == 16) syllable_serial = 1; \
-  } HB_STMT_END
-
-/* hieroglyph_cluster allows any number of SB before a G, so without the
- * segment_begin_run rule the scanner reads to the end of a run of SB from
- * each SB in it, only to back up and emit that one SB as a symbol_cluster
- * when no G follows: quadratic in the length of the run.  Emit the same
- * one-SB symbol clusters here in one pass, for all but the last SB (p is on
- * it), and rescan from that one: it may take a tail. */
-#define found_segment_begin_run() \
-  HB_STMT_START { \
-    for (auto start = +ts, end = start + 1; start != p; ++start, ++end) \
-    { \
-      for (unsigned i = (*start).second.first; i < (*end).second.first; ++i) \
-	info[i].syllable() = (syllable_serial << 4) | use_symbol_cluster; \
-      syllable_serial++; \
-      if (syllable_serial == 16) syllable_serial = 1; \
-    } \
-    p--; \
   } HB_STMT_END
 
 
@@ -948,7 +929,7 @@ find_syllables_use (hb_buffer_t *buffer)
   unsigned int act HB_UNUSED;
   int cs;
   
-#line 941 "hb-ot-shaper-use-machine.hh"
+#line 922 "hb-ot-shaper-use-machine.hh"
 	{
 	cs = use_syllable_machine_start;
 	ts = 0;
@@ -956,12 +937,12 @@ find_syllables_use (hb_buffer_t *buffer)
 	act = 0;
 	}
 
-#line 307 "hb-ot-shaper-use-machine.rl"
+#line 287 "hb-ot-shaper-use-machine.rl"
 
 
   unsigned int syllable_serial = 1;
   
-#line 950 "hb-ot-shaper-use-machine.hh"
+#line 931 "hb-ot-shaper-use-machine.hh"
 	{
 	int _slen;
 	int _trans;
@@ -975,7 +956,7 @@ _resume:
 #line 1 "NONE"
 	{ts = p;}
 	break;
-#line 962 "hb-ot-shaper-use-machine.hh"
+#line 943 "hb-ot-shaper-use-machine.hh"
 	}
 
 	_keys = _use_syllable_machine_trans_keys + (cs<<1);
@@ -994,79 +975,75 @@ _eof_trans:
 
 	switch ( _use_syllable_machine_trans_actions[_trans] ) {
 	case 14:
-#line 175 "hb-ot-shaper-use-machine.rl"
+#line 174 "hb-ot-shaper-use-machine.rl"
 	{te = p+1;{ found_syllable (use_virama_terminated_cluster); }}
 	break;
 	case 12:
-#line 176 "hb-ot-shaper-use-machine.rl"
+#line 175 "hb-ot-shaper-use-machine.rl"
 	{te = p+1;{ found_syllable (use_sakot_terminated_cluster); }}
 	break;
 	case 10:
-#line 177 "hb-ot-shaper-use-machine.rl"
+#line 176 "hb-ot-shaper-use-machine.rl"
 	{te = p+1;{ found_syllable (use_standard_cluster); }}
 	break;
 	case 18:
-#line 178 "hb-ot-shaper-use-machine.rl"
+#line 177 "hb-ot-shaper-use-machine.rl"
 	{te = p+1;{ found_syllable (use_number_joiner_terminated_cluster); }}
 	break;
 	case 16:
-#line 179 "hb-ot-shaper-use-machine.rl"
+#line 178 "hb-ot-shaper-use-machine.rl"
 	{te = p+1;{ found_syllable (use_numeral_cluster); }}
 	break;
 	case 8:
-#line 180 "hb-ot-shaper-use-machine.rl"
+#line 179 "hb-ot-shaper-use-machine.rl"
 	{te = p+1;{ found_syllable (use_symbol_cluster); }}
 	break;
 	case 23:
-#line 181 "hb-ot-shaper-use-machine.rl"
+#line 180 "hb-ot-shaper-use-machine.rl"
 	{te = p+1;{ found_syllable (use_hieroglyph_cluster); }}
 	break;
 	case 4:
-#line 183 "hb-ot-shaper-use-machine.rl"
+#line 182 "hb-ot-shaper-use-machine.rl"
 	{te = p+1;{ found_syllable (use_broken_cluster); buffer->scratch_flags |= HB_BUFFER_SCRATCH_FLAG_HAS_BROKEN_SYLLABLE; }}
 	break;
 	case 3:
-#line 185 "hb-ot-shaper-use-machine.rl"
+#line 183 "hb-ot-shaper-use-machine.rl"
 	{te = p+1;{ found_syllable (use_non_cluster); }}
 	break;
 	case 13:
-#line 175 "hb-ot-shaper-use-machine.rl"
+#line 174 "hb-ot-shaper-use-machine.rl"
 	{te = p;p--;{ found_syllable (use_virama_terminated_cluster); }}
 	break;
 	case 11:
-#line 176 "hb-ot-shaper-use-machine.rl"
+#line 175 "hb-ot-shaper-use-machine.rl"
 	{te = p;p--;{ found_syllable (use_sakot_terminated_cluster); }}
 	break;
 	case 9:
-#line 177 "hb-ot-shaper-use-machine.rl"
+#line 176 "hb-ot-shaper-use-machine.rl"
 	{te = p;p--;{ found_syllable (use_standard_cluster); }}
 	break;
 	case 17:
-#line 178 "hb-ot-shaper-use-machine.rl"
+#line 177 "hb-ot-shaper-use-machine.rl"
 	{te = p;p--;{ found_syllable (use_number_joiner_terminated_cluster); }}
 	break;
 	case 15:
-#line 179 "hb-ot-shaper-use-machine.rl"
+#line 178 "hb-ot-shaper-use-machine.rl"
 	{te = p;p--;{ found_syllable (use_numeral_cluster); }}
 	break;
 	case 7:
-#line 180 "hb-ot-shaper-use-machine.rl"
+#line 179 "hb-ot-shaper-use-machine.rl"
 	{te = p;p--;{ found_syllable (use_symbol_cluster); }}
 	break;
 	case 22:
-#line 181 "hb-ot-shaper-use-machine.rl"
+#line 180 "hb-ot-shaper-use-machine.rl"
 	{te = p;p--;{ found_syllable (use_hieroglyph_cluster); }}
 	break;
 	case 19:
-#line 183 "hb-ot-shaper-use-machine.rl"
+#line 182 "hb-ot-shaper-use-machine.rl"
 	{te = p;p--;{ found_syllable (use_broken_cluster); buffer->scratch_flags |= HB_BUFFER_SCRATCH_FLAG_HAS_BROKEN_SYLLABLE; }}
 	break;
-	case 24:
-#line 184 "hb-ot-shaper-use-machine.rl"
-	{te = p;p--;{ found_segment_begin_run (); }}
-	break;
 	case 21:
-#line 185 "hb-ot-shaper-use-machine.rl"
+#line 183 "hb-ot-shaper-use-machine.rl"
 	{te = p;p--;{ found_syllable (use_non_cluster); }}
 	break;
 	case 20:
@@ -1084,16 +1061,16 @@ _eof_trans:
 	case 5:
 #line 1 "NONE"
 	{te = p+1;}
-#line 182 "hb-ot-shaper-use-machine.rl"
+#line 181 "hb-ot-shaper-use-machine.rl"
 	{act = 8;}
 	break;
 	case 6:
 #line 1 "NONE"
 	{te = p+1;}
-#line 183 "hb-ot-shaper-use-machine.rl"
+#line 182 "hb-ot-shaper-use-machine.rl"
 	{act = 9;}
 	break;
-#line 1055 "hb-ot-shaper-use-machine.hh"
+#line 1033 "hb-ot-shaper-use-machine.hh"
 	}
 
 _again:
@@ -1102,7 +1079,7 @@ _again:
 #line 1 "NONE"
 	{ts = 0;}
 	break;
-#line 1062 "hb-ot-shaper-use-machine.hh"
+#line 1040 "hb-ot-shaper-use-machine.hh"
 	}
 
 	if ( ++p != pe )
@@ -1118,11 +1095,10 @@ _again:
 
 	}
 
-#line 312 "hb-ot-shaper-use-machine.rl"
+#line 292 "hb-ot-shaper-use-machine.rl"
 
 }
 
 #undef found_syllable
-#undef found_segment_begin_run
 
 #endif /* HB_OT_SHAPER_USE_MACHINE_HH */

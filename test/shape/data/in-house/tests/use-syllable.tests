@@ -76,3 +76,6 @@
 ../fonts/120745604aba737bce5ef73212c04de117b9fba3.ttf;--shapers=ot --font-funcs=ot --show-flags --unsafe-to-concat --safe-to-insert-tatweel --cluster-level=1;U+0915,U+200C,U+0915;[ka.isol=0+600#2|space=1+0#3|ka.isol=2+600#2]
 ../fonts/120745604aba737bce5ef73212c04de117b9fba3.ttf;--shapers=ot --font-funcs=ot --show-flags --unsafe-to-concat --safe-to-insert-tatweel --cluster-level=2;U+0915,U+200C,U+0915;[ka.isol=0+600#2|space=1+0#3|ka.isol=2+600#2]
 ../fonts/120745604aba737bce5ef73212c04de117b9fba3.ttf;--shapers=ot --font-funcs=ot --show-flags --unsafe-to-concat --safe-to-insert-tatweel --cluster-level=3;U+0915,U+200C,U+0915;[ka.isol=0+600#2|space=1+0#3|ka.isol=2+600#2]
+# Repeated Egyptian segment openers form one syllable, with or without a following hieroglyph.
+../fonts/AdobeBlank2.ttf;--no-glyph-names --no-positions --show-flags --unsafe-to-concat;U+13437,U+13437;[1=0|1=1#3]
+../fonts/AdobeBlank2.ttf;--no-glyph-names --no-positions --show-flags --unsafe-to-concat;U+13437,U+13437,U+13000;[1=0|1=1#3|1=2#3]
