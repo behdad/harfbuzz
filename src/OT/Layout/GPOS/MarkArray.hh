@@ -9,18 +9,19 @@ namespace Layout {
 namespace GPOS_impl {
 
 static inline hb_position_t
-resolve_cross_offset (const hb_glyph_position_t *pos,
-		      unsigned int len,
+resolve_cross_offset (hb_buffer_t *buffer,
 		      unsigned int glyph_pos,
 		      hb_direction_t direction,
 		      bool reversed = false)
 {
+  const hb_glyph_position_t *pos = buffer->pos;
+  unsigned len = buffer->len;
   bool horizontal = HB_DIRECTION_IS_HORIZONTAL (direction);
   hb_position_t offset = horizontal ? pos[glyph_pos].y_offset : pos[glyph_pos].x_offset;
   /* An acyclic chain has at most len - 1 links.  Cursive lookups with
    * different flags can form a cycle, so bound the walk by the glyph count. */
-  for (unsigned int count = 1;
-       count < len && (pos[glyph_pos].attach_type() & ATTACH_TYPE_CURSIVE);
+  unsigned int count = 0;
+  for (; count + 1 < len && (pos[glyph_pos].attach_type() & ATTACH_TYPE_CURSIVE);
        count++)
   {
     int chain = pos[glyph_pos].attach_chain();
@@ -34,6 +35,13 @@ resolve_cross_offset (const hb_glyph_position_t *pos,
     offset = hb_saturate_add (offset,
 			      horizontal ? pos[glyph_pos].y_offset : pos[glyph_pos].x_offset);
   }
+  if (unlikely (buffer->max_ops < (int) count))
+  {
+    buffer->successful = false;
+    buffer->max_ops = -1;
+    return 0;
+  }
+  buffer->max_ops -= count;
   return offset;
 }
 
@@ -57,7 +65,7 @@ apply_mark_attachment (hb_ot_apply_context_t *c,
 			  c->buffer->idx, glyph_pos);
   }
 
-  hb_position_t base_offset = resolve_cross_offset (buffer->pos, buffer->len, glyph_pos,
+  hb_position_t base_offset = resolve_cross_offset (buffer, glyph_pos,
 						      buffer->props.direction);
 
   hb_glyph_position_t &mark = buffer->cur_pos();

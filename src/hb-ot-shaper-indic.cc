@@ -102,6 +102,12 @@ struct hb_indic_would_substitute_feature_t
 			 hb_buffer_t          *buffer) const
   {
     if (unlikely (!buffer->successful)) return false;
+    if (unlikely (buffer->max_ops < (int) lookups.length))
+    {
+      buffer->successful = false;
+      return false;
+    }
+    buffer->max_ops -= lookups.length;
     for (const auto &lookup : lookups)
       if (hb_ot_layout_lookup_would_substitute_with_buffer (face, lookup.index,
 							    glyphs, glyphs_count,
