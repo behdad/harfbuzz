@@ -47,7 +47,7 @@ _hb_ot_layout_feature_get_lookup_variations (hb_face_t *face,
                                              unsigned feature_index,
                                              unsigned variations_index,
                                              hb_sorted_array_t<const unsigned> conditions,
-                                             hb_set_t *lookup_indexes);
+                                             hb_set_t *lookup_indexes, int64_t *budget);
 
 struct hb_ot_shape_plan_key_t
 {
@@ -86,11 +86,11 @@ struct hb_ot_shape_plan_key_t
   bool get_lookup_variations (hb_face_t *face,
                               unsigned int table_index,
 			      unsigned int feature_index,
-			      hb_set_t *lookups) const
+			      hb_set_t *lookups, int64_t *budget) const
   {
     return _hb_ot_layout_feature_get_lookup_variations (
 	face, table_tags[table_index], feature_index, variations_index[table_index],
-	lookup_conditions[table_index].as_sorted_array (), lookups);
+	lookup_conditions[table_index].as_sorted_array (), lookups, budget);
   }
 
   bool equal (const hb_ot_shape_plan_key_t *other)

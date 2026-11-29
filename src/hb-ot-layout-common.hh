@@ -4325,8 +4325,8 @@ struct ItemVarStoreInstancer
   ItemVarStoreInstancer (const ItemVariationStore *varStore_,
 			 const DeltaSetIndexMap *varIdxMap,
 			 hb_array_t<const int> coords,
-			 hb_scalar_cache_t *cache = nullptr) :
-    varStore (varStore_), varIdxMap (varIdxMap), coords (coords), cache (cache)
+			 hb_scalar_cache_t *cache = nullptr, int64_t *budget = nullptr) :
+    varStore (varStore_), varIdxMap (varIdxMap), coords (coords), cache (cache), budget (budget)
   {
     if (!varStore)
       varStore = &Null(ItemVariationStore);
@@ -4345,11 +4345,18 @@ struct ItemVarStoreInstancer
   { return get_delta (varIdx, offset); }
 
   double get_condition_delta (uint32_t varIdx) const
-  { return get_delta<double> (varIdx); }
+  {
+    if (budget && coords && varIdx != VarIdx::NO_VARIATION &&
+        !hb_budget_spend (*budget, varStore->get_region_index_count (varIdx >> 16),
+                          1u + (unsigned) varStore->get_region_list ().axisCount))
+      return 0;
+    return get_delta<double> (varIdx);
+  }
 
-  /* FeatureVariations conditions are evaluated once while building a shape
-   * or subset plan, not under a rendering work budget. */
-  bool charge_condition () const { return true; }
+  bool charge_condition () const
+  { return !budget || (*budget >= 0 && hb_budget_spend (*budget, 1)); }
+
+  bool exhausted () const { return budget && *budget < 0; }
 
   template <typename Float = float>
   Float get_delta (uint32_t varIdx, unsigned short offset = 0) const
@@ -4372,6 +4379,7 @@ struct ItemVarStoreInstancer
   const DeltaSetIndexMap *varIdxMap;
   hb_array_t<const int> coords;
   hb_scalar_cache_t *cache;
+  int64_t *budget;
 };
 
 struct MultiItemVarStoreInstancer
@@ -5810,6 +5818,8 @@ struct FeatureVariationRecord
 
 struct LookupIndexList
 {
+  unsigned length () const { return lookupIndices.len; }
+
   void add_lookup_indexes_to (hb_set_t *lookup_indexes) const
   { lookupIndices.add_indexes_to (lookup_indexes); }
 
@@ -5888,6 +5898,8 @@ struct LookupConditionRecord
     return !conditions->in_error ();
   }
 
+  unsigned lookup_count (const void *base) const { return (base+lookupIndices).length (); }
+
   void add_lookup_indexes_to (const void *base,
 			      hb_set_t *lookup_indexes) const
   { (base+lookupIndices).add_lookup_indexes_to (lookup_indexes); }
@@ -5955,7 +5967,8 @@ struct FeatureLookupsTable
                            hb_vector_t<unsigned> *conditions) const
   {
     for (const LookupConditionRecord &record : records)
-      if (unlikely (!record.collect_condition (this, variations, coords, coord_len,
+      if (unlikely ((instancer && !instancer->charge_condition ()) ||
+                    !record.collect_condition (this, variations, coords, coord_len,
                                                instancer, visited, conditions)))
 	return false;
     return true;
@@ -5963,11 +5976,23 @@ struct FeatureLookupsTable
 
   void collect_lookups (const void *variations,
                        hb_sorted_array_t<const unsigned> conditions,
-                       hb_set_t *lookup_indexes) const
+                       hb_set_t *lookup_indexes, int64_t *budget = nullptr) const
   {
+    if (budget && !hb_budget_spend (*budget, records.len))
+    {
+      lookup_indexes->err ();
+      return;
+    }
     for (const LookupConditionRecord &record : records)
       if (record.evaluate (this, variations, conditions))
-	record.add_lookup_indexes_to (this, lookup_indexes);
+      {
+        if (budget && !hb_budget_spend (*budget, record.lookup_count (this)))
+        {
+          lookup_indexes->err ();
+          return;
+        }
+        record.add_lookup_indexes_to (this, lookup_indexes);
+      }
   }
 
   template <typename Instancer>
@@ -6052,12 +6077,19 @@ struct LookupVariationRecord
   void collect_lookups (const void *base,
                        const Feature &feature,
                        hb_sorted_array_t<const unsigned> conditions,
-                       hb_set_t *lookup_indexes) const
+                       hb_set_t *lookup_indexes, int64_t *budget = nullptr) const
   {
     const FeatureLookupsTable &feature_lookups = base+featureLookups;
     if (feature_lookups.adds_default_lookups ())
+    {
+      if (budget && !hb_budget_spend (*budget, feature.get_lookup_count ()))
+      {
+        lookup_indexes->err ();
+        return;
+      }
       feature.add_lookup_indexes_to (lookup_indexes);
-    feature_lookups.collect_lookups (base, conditions, lookup_indexes);
+    }
+    feature_lookups.collect_lookups (base, conditions, lookup_indexes, budget);
   }
 
   void collect_lookups (const void *base,
@@ -6135,6 +6167,7 @@ struct FeatureVariations
     unsigned int count = varRecords.len;
     for (unsigned int i = 0; i < count; i++)
     {
+      if (instancer && !instancer->charge_condition ()) break;
       const FeatureVariationRecord &record = varRecords.arrayZ[i];
       if ((this+record.conditions).evaluate (coords, coord_len, instancer))
       {
@@ -6171,6 +6204,7 @@ struct FeatureVariations
     hb_set_t visited_tables, visited_conditions;
     for (const LookupVariationRecord &record : get_lookup_variation_records ())
     {
+      if (instancer && !instancer->charge_condition ()) return false;
       unsigned offset = record.featureLookups;
       if (visited_tables.has (offset)) continue;
       visited_tables.add (offset);
@@ -6192,13 +6226,18 @@ struct FeatureVariations
   bool get_lookup_variations (unsigned feature_index,
                               const Feature &feature,
                               hb_sorted_array_t<const unsigned> conditions,
-                              hb_set_t *lookup_indexes) const
+                              hb_set_t *lookup_indexes, int64_t *budget = nullptr) const
   {
     for (const LookupVariationRecord &record : get_lookup_variation_records ())
     {
+      if (budget && !hb_budget_spend (*budget, 1))
+      {
+        lookup_indexes->err ();
+        return true;
+      }
       if (record.featureIndex != feature_index) continue;
 
-      record.collect_lookups (this, feature, conditions, lookup_indexes);
+      record.collect_lookups (this, feature, conditions, lookup_indexes, budget);
       return true;
     }
     return false;

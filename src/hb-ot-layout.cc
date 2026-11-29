@@ -38,6 +38,7 @@
 
 #include "hb-open-type.hh"
 #include "hb-ot-layout.hh"
+#include "hb-wasm-work.hh"
 #include "hb-ot-face.hh"
 #include "hb-ot-map.hh"
 #include "hb-map.hh"
@@ -1448,14 +1449,14 @@ _hb_ot_layout_table_get_feature_variations_state (hb_face_t             *face,
   const OT::GSUBGPOS &g = get_gsubgpos_table (face, table_tag);
   const OT::GDEF &gdef = *face->table.GDEF->table;
 
-  auto instancer = OT::ItemVarStoreInstancer (&gdef.get_var_store (), nullptr,
-					      hb_array (coords, num_coords));
-
-  return g.get_feature_variations_state (coords,
-					 num_coords,
-					 variations_index,
-					 &instancer,
-					 lookup_conditions);
+  int64_t budget = HB_BUDGET_GLYPH;
+  return hb_with_wasm_glyph_budget (&budget, [&] (int64_t *steps) {
+    OT::ItemVarStoreInstancer instancer (&gdef.get_var_store (), nullptr,
+                                         hb_array (coords, num_coords), nullptr, steps);
+    return g.get_feature_variations_state (coords, num_coords, variations_index,
+                                           &instancer, lookup_conditions) &&
+           !instancer.exhausted ();
+  });
 }
 
 bool
@@ -1464,10 +1465,12 @@ _hb_ot_layout_feature_get_lookup_variations (hb_face_t *face,
                                              unsigned feature_index,
                                              unsigned variations_index,
                                              hb_sorted_array_t<const unsigned> conditions,
-                                             hb_set_t *lookup_indexes)
+                                             hb_set_t *lookup_indexes, int64_t *budget)
 {
-  return get_gsubgpos_table (face, table_tag).get_lookup_variations (
-      feature_index, variations_index, conditions, lookup_indexes);
+  return hb_with_wasm_glyph_budget (budget, [&] (int64_t *steps) {
+    return get_gsubgpos_table (face, table_tag).get_lookup_variations (
+        feature_index, variations_index, conditions, lookup_indexes, steps);
+  });
 }
 
 

@@ -135,7 +135,7 @@ hb_ot_map_builder_t::add_lookups (hb_ot_map_t  &m,
   table_lookup_count = hb_ot_layout_table_get_lookup_count (face, table_tags[table_index]);
 
   hb_set_t varied_lookups;
-  if (key.get_lookup_variations (face, table_index, feature_index, &varied_lookups))
+  if (key.get_lookup_variations (face, table_index, feature_index, &varied_lookups, &lookup_variation_budget))
   {
     if (unlikely (varied_lookups.in_error ()))
     {

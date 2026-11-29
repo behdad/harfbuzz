@@ -6668,6 +6668,11 @@ struct hb_ot_layout_lookup_accelerator_t
     {
       for (const auto &subtable : hb_iter (subtables, count))
       {
+        if (unlikely (--c->buffer->max_ops < 0))
+        {
+          c->buffer->successful = false;
+          return false;
+        }
         if (!subtable.digest.may_have (c->buffer->cur().codepoint)) continue;
         if (subtable.apply_cached_no_digest (c)) return true;
         if (unlikely (!c->buffer->successful)) return false;
@@ -6678,6 +6683,11 @@ struct hb_ot_layout_lookup_accelerator_t
     {
       for (const auto &subtable : hb_iter (subtables, count))
       {
+        if (unlikely (--c->buffer->max_ops < 0))
+        {
+          c->buffer->successful = false;
+          return false;
+        }
         if (!subtable.digest.may_have (c->buffer->cur().codepoint)) continue;
         if (subtable.apply_no_digest (c)) return true;
         if (unlikely (!c->buffer->successful)) return false;
@@ -6970,14 +6980,14 @@ struct GSUBGPOS
   bool get_lookup_variations (unsigned feature_index,
                               unsigned variations_index,
                               hb_sorted_array_t<const unsigned> conditions,
-                              hb_set_t *lookup_indexes) const
+                              hb_set_t *lookup_indexes, int64_t *budget) const
   {
 #ifdef HB_NO_VAR
     return false;
 #else
     return get_feature_variations ().get_lookup_variations (
 	feature_index, get_feature_variation (feature_index, variations_index),
-	conditions, lookup_indexes);
+	conditions, lookup_indexes, budget);
 #endif
   }
   const Feature& get_feature_variation (unsigned int feature_index,

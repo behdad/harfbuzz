@@ -271,6 +271,8 @@ struct hb_ot_map_builder_t
 
   private:
 
+  int64_t lookup_variation_budget = HB_BUDGET_GLYPH;
+
   HB_INTERNAL void add_lookups (hb_ot_map_t  &m,
 				unsigned int  table_index,
 				unsigned int  feature_index,
