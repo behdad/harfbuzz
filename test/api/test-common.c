@@ -197,6 +197,12 @@ test_types_language (void)
   g_assert_true (en != NULL);
   g_assert_true (en != fa);
 
+  char long_tag[300];
+  memset (long_tag, 'a', sizeof (long_tag) - 1);
+  long_tag[sizeof (long_tag) - 1] = 0;
+  g_assert_cmpuint (strlen (hb_language_to_string (hb_language_from_string (long_tag, -1))), ==, 255);
+  g_assert_cmpuint (strlen (hb_language_to_string (hb_language_from_string (long_tag, 299))), ==, 63);
+
   /* Test recall */
   g_assert_true (en == hb_language_from_string ("en", -1));
   g_assert_true (en == hb_language_from_string ("eN", -1));

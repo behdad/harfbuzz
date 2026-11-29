@@ -317,7 +317,9 @@ retry:
  * @len: length of the @str, or -1 if it is `NULL`-terminated.
  *
  * Converts @str representing a BCP 47 language tag to the corresponding
- * #hb_language_t.
+ * #hb_language_t. A string supplied with an explicit length is truncated
+ * at 63 bytes. A NUL-terminated string supplied with a negative length
+ * is truncated at 255 bytes.
  *
  * Return value: (transfer none):
  * The #hb_language_t corresponding to the BCP 47 language tag.
@@ -330,18 +332,18 @@ hb_language_from_string (const char *str, int len)
   if (!str || !len || !*str)
     return HB_LANGUAGE_INVALID;
 
-  hb_language_item_t *item = nullptr;
-  if (len >= 0)
+  /* Explicit lengths retain their historical limit. Keep room for longer
+   * NUL-terminated tags, while bounding the string stored by the interner. */
+  char strbuf[256];
+  unsigned limit = len < 0 ? sizeof (strbuf) - 1 : hb_min (len, LANG_MAX_LEN);
+  unsigned length = 0;
+  while (length < limit && str[length])
   {
-    /* NUL-terminate it. */
-    char strbuf[LANG_MAX_LEN + 1];
-    len = hb_min (len, (int) sizeof (strbuf) - 1);
-    hb_memcpy (strbuf, str, len);
-    strbuf[len] = '\0';
-    item = lang_find_or_insert (strbuf);
+    strbuf[length] = str[length];
+    length++;
   }
-  else
-    item = lang_find_or_insert (str);
+  strbuf[length] = '\0';
+  hb_language_item_t *item = lang_find_or_insert (strbuf);
 
   return likely (item) ? item->lang : HB_LANGUAGE_INVALID;
 }
