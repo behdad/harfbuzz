@@ -114,9 +114,13 @@ struct BaseCoordFormat3
   {
     const Device &device = this+deviceTable;
 
-    return HB_DIRECTION_IS_HORIZONTAL (direction)
-	 ? hb_saturate_add (font->em_scale_y (coordinate), device.get_y_delta (font, var_store))
-	 : hb_saturate_add (font->em_scale_x (coordinate), device.get_x_delta (font, var_store));
+    hb_scalar_cache_t *cache = font->has_nonzero_coords && device.is_variation_device ()
+                             ? var_store.create_cache () : nullptr;
+    hb_position_t result = HB_DIRECTION_IS_HORIZONTAL (direction)
+                         ? hb_saturate_add (font->em_scale_y (coordinate), device.get_y_delta (font, var_store, cache))
+                         : hb_saturate_add (font->em_scale_x (coordinate), device.get_x_delta (font, var_store, cache));
+    if (cache) var_store.destroy_cache (cache);
+    return result;
   }
 
   void collect_variation_indices (hb_set_t& varidx_set /* OUT */) const
