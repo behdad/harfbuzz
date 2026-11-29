@@ -1406,8 +1406,13 @@ static void
 test_subset_create_for_tables_face_MAXP (void)
 {
   static const char MAXP_data[] = "\x00\x00\x50\x00\x02\x00\x03";
+  /* A format 3 ClassDef gives glyph 0x20002 the mark class. */
+  static const char GDEF_data[] =
+    "\x00\x01\x00\x00\x00\x0C\x00\x00\x00\x00\x00\x00"
+    "\x00\x03\x02\x00\x02\x00\x00\x01\x00\x00\x03";
   hb_face_t *source = hb_face_builder_create ();
   HB_FACE_ADD_TABLE (source, "MAXP", MAXP_data);
+  HB_FACE_ADD_TABLE (source, "GDEF", GDEF_data);
   hb_face_t *callback_face = hb_face_create_for_tables (_copy_table, source, NULL);
 
   hb_set_t *glyphs = hb_set_create ();
@@ -1426,6 +1431,9 @@ test_subset_create_for_tables_face_MAXP (void)
   g_assert_cmpuint ((data[4] << 16) | (data[5] << 8) | data[6], ==, 2);
   hb_blob_destroy (blob);
 
+#if !defined(HB_NO_SUBSET_LAYOUT) && !defined(HB_NO_OT_LAYOUT)
+  g_assert_cmpuint (hb_ot_layout_get_glyph_class (subset, 1), ==, HB_OT_LAYOUT_GLYPH_CLASS_MARK);
+#endif
   hb_face_destroy (subset);
   hb_face_destroy (callback_face);
   hb_face_destroy (source);
