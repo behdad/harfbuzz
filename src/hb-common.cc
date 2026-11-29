@@ -175,8 +175,8 @@ static const char canon_map[256] = {
   'p', 'q', 'r', 's', 't', 'u', 'v', 'w',  'x', 'y', 'z',  0,   0,   0,   0,   0
 };
 
-/* hb_language_from_string() truncates strings with explicit length to this. */
-#define LANG_MAX_LEN 63
+/* Maximum number of bytes interned for a language tag. */
+#define LANG_MAX_LEN 255
 
 static bool
 lang_equal (hb_language_t  v1,
@@ -317,9 +317,7 @@ retry:
  * @len: length of the @str, or -1 if it is `NULL`-terminated.
  *
  * Converts @str representing a BCP 47 language tag to the corresponding
- * #hb_language_t. A string supplied with an explicit length is truncated
- * at 63 bytes. A NUL-terminated string supplied with a negative length
- * is truncated at 255 bytes.
+ * #hb_language_t. At most 255 bytes of the tag are used.
  *
  * Return value: (transfer none):
  * The #hb_language_t corresponding to the BCP 47 language tag.
@@ -332,10 +330,8 @@ hb_language_from_string (const char *str, int len)
   if (!str || !len || !*str)
     return HB_LANGUAGE_INVALID;
 
-  /* Explicit lengths retain their historical limit. Keep room for longer
-   * NUL-terminated tags, while bounding the string stored by the interner. */
-  char strbuf[256];
-  unsigned limit = len < 0 ? sizeof (strbuf) - 1 : hb_min (len, LANG_MAX_LEN);
+  char strbuf[LANG_MAX_LEN + 1];
+  unsigned limit = len < 0 ? LANG_MAX_LEN : hb_min (len, LANG_MAX_LEN);
   unsigned length = 0;
   while (length < limit && str[length])
   {

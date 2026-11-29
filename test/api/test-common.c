@@ -200,8 +200,11 @@ test_types_language (void)
   char long_tag[300];
   memset (long_tag, 'a', sizeof (long_tag) - 1);
   long_tag[sizeof (long_tag) - 1] = 0;
-  g_assert_cmpuint (strlen (hb_language_to_string (hb_language_from_string (long_tag, -1))), ==, 255);
-  g_assert_cmpuint (strlen (hb_language_to_string (hb_language_from_string (long_tag, 299))), ==, 63);
+  hb_language_t capped = hb_language_from_string (long_tag, -1);
+  g_assert_cmpuint (strlen (hb_language_to_string (capped)), ==, 255);
+  g_assert_true (hb_language_from_string (long_tag, 255) == capped);
+  g_assert_true (hb_language_from_string (long_tag, 256) == capped);
+  g_assert_cmpuint (strlen (hb_language_to_string (hb_language_from_string (long_tag, 254))), ==, 254);
 
   /* Test recall */
   g_assert_true (en == hb_language_from_string ("en", -1));
