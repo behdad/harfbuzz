@@ -1,12 +1,18 @@
 include(CMakeFindDependencyMacro)
 
-if (@CMAKE_USE_PTHREADS_INIT@)
+if ("@CMAKE_USE_PTHREADS_INIT@")
   find_dependency(Threads)
 endif ()
 if ("@HB_HAVE_ICU@" AND NOT TARGET ICU::uc)
   # CMake 3.14 skips find_dependency if it already found another ICU component.
   set(ICU_FOUND FALSE)
   find_dependency(ICU COMPONENTS uc)
+endif ()
+if ("@HB_BUILD_RASTER@" AND "@PNG_FOUND@" AND NOT TARGET PNG::PNG)
+  find_dependency(PNG)
+endif ()
+if ("@HB_BUILD_VECTOR@" AND "@ZLIB_FOUND@" AND NOT TARGET ZLIB::ZLIB)
+  find_dependency(ZLIB)
 endif ()
 
 include("${CMAKE_CURRENT_LIST_DIR}/harfbuzzTargets.cmake")

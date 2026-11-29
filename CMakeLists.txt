@@ -918,7 +918,11 @@ if (HB_HAVE_INTROSPECTION)
       # The HarfBuzz libraries already link to threads. This target has no file.
       continue()
     elseif (TARGET "${extra_lib}")
-      set (scanner_lib "$<TARGET_LINKER_FILE:${extra_lib}>")
+      if (MSVC AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.15)
+        set (scanner_lib "$<TARGET_LINKER_FILE_DIR:${extra_lib}>/$<TARGET_LINKER_FILE_PREFIX:${extra_lib}>$<TARGET_LINKER_FILE_BASE_NAME:${extra_lib}>")
+      else ()
+        set (scanner_lib "$<TARGET_LINKER_FILE:${extra_lib}>")
+      endif ()
     else ()
       # We don't want the .lib extension here...
       string(REPLACE ".lib" "" scanner_lib "${extra_lib}")
