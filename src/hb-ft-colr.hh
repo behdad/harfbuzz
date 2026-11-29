@@ -109,11 +109,10 @@ struct hb_ft_paint_context_t
 			 hb_font_t *font_,
 			 hb_paint_funcs_t *paint_funcs, void *paint_data,
 			 hb_array_t<const FT_Color> palette,
-			 unsigned palette_index,
 			 hb_color_t foreground) :
     ft_font (ft_font_), font (font_),
     funcs (paint_funcs), data (paint_data),
-    palette (palette), palette_index (palette_index), foreground (foreground),
+    palette (palette), foreground (foreground),
     budget (funcs->get_budget_remaining_ptr (data))
   {
     if (!budget)
@@ -148,7 +147,6 @@ struct hb_ft_paint_context_t
   hb_paint_funcs_t *funcs;
   void *data;
   hb_array_t<const FT_Color> palette;
-  unsigned palette_index;
   hb_color_t foreground;
   hb_decycler_t glyphs_decycler;
   hb_decycler_t layers_decycler;
@@ -582,7 +580,7 @@ hb_ft_paint_glyph_colr (hb_font_t *font,
 
     hb_ft_paint_context_t c (ft_font, font,
 			     paint_funcs, paint_data,
-			     palette_array, palette_index, foreground);
+			     palette_array, foreground);
     hb_decycler_node_t node (c.glyphs_decycler);
     node.visit (gid);
 
@@ -595,7 +593,7 @@ hb_ft_paint_glyph_colr (hb_font_t *font,
       hb_paint_bounded_context_t bounded_data;
       hb_ft_paint_context_t ce (ft_font, font,
 			        bounded_funcs, &bounded_data,
-			        palette_array, palette_index, foreground);
+			        palette_array, foreground);
       hb_decycler_node_t node2 (ce.glyphs_decycler);
       node2.visit (gid);
       ce.recurse (paint);
