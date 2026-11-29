@@ -57,6 +57,7 @@ struct hb_raster_edge_t
   int32_t xH, yH;   /* upper endpoint (fixed-point) */
   int64_t slope;    /* dx/dy in 16.16 fixed point: ((int64_t)dx << 16) / dy */
   int32_t wind;     /* +1 or -1 */
+  unsigned next = UINT_MAX; /* Next edge starting on the same row */
 };
 
 /* hb_raster_draw_t — outline rasterizer */
@@ -108,7 +109,7 @@ struct hb_raster_draw_t
   hb_vector_t<int16_t> row_cover;
   hb_vector_t<int64_t> row_area_wide;
   hb_vector_t<int64_t> row_cover_wide;
-  hb_vector_t<hb_vector_t<unsigned>> edge_buckets;
+  hb_vector_t<unsigned> first_edge;
   hb_vector_t<unsigned> active_edges;
 
   /* Recycled image for zero-malloc render */
@@ -1759,24 +1760,19 @@ hb_raster_draw_render (hb_raster_draw_t *draw)
     hb_memset (draw->row_area.arrayZ,  0, ext.width * sizeof (int32_t));
     hb_memset (draw->row_cover.arrayZ, 0, ext.width * sizeof (int16_t));
 
-    /* Bucket edges by their starting pixel row.
-       Only grow the outer vector; clear inner vectors without freeing. */
-    unsigned old_buckets = draw->edge_buckets.length;
-    if (ext.height > old_buckets)
+    /* Prepend in reverse order so each row visits edges in outline order. */
+    if (unlikely (!draw->first_edge.resize_dirty (ext.height)))
+      return nullptr;
+    unsigned *first_edge = draw->first_edge.arrayZ;
+    hb_memset (first_edge, 0xFF, ext.height * sizeof (*first_edge));
+    for (unsigned i = draw->edges.length; i-- > 0;)
     {
-      if (unlikely (!draw->edge_buckets.resize (ext.height)))
-	return nullptr;
-    }
-    for (unsigned i = 0; i < hb_min (ext.height, old_buckets); i++)
-      draw->edge_buckets.arrayZ[i].clear ();
-    /* New buckets (if any) are already empty from resize's zero-init. */
-
-    for (unsigned i = 0; i < draw->edges.length; i++)
-    {
-      int row = (draw->edges.arrayZ[i].yL >> HB_RASTER_PIXEL_BITS) - ext.y_origin;
+      auto &e = draw->edges.arrayZ[i];
+      int64_t row = (int64_t) (e.yL >> HB_RASTER_PIXEL_BITS) - ext.y_origin;
       if (row < 0) row = 0;
-      if ((unsigned) row >= ext.height) continue;
-      draw->edge_buckets.arrayZ[row].push (i);
+      if (row >= ext.height) continue;
+      e.next = first_edge[row];
+      first_edge[row] = i;
     }
 
     /* Scanline loop with active edge list. */
@@ -1789,7 +1785,8 @@ hb_raster_draw_render (hb_raster_draw_t *draw)
       int32_t y_top = (int32_t) hb_clamp (y_top_64, (int64_t) INT32_MIN, (int64_t) INT32_MAX);
 
       /* Add new edges from this row's bucket. */
-      draw->active_edges.extend (draw->edge_buckets.arrayZ[row]);
+      for (unsigned i = first_edge[row]; i != UINT_MAX; i = draw->edges.arrayZ[i].next)
+	if (unlikely (!draw->active_edges.push_or_fail (i))) return nullptr;
 
       /* Process active edges and compact live ones in one linear pass. */
       unsigned x_min = ext.width, x_max = 0;
