@@ -93,6 +93,7 @@ struct hb_buffer_t
   bool successful; /* Allocations successful */
   bool have_output; /* Whether we have an output buffer going on */
   bool have_positions; /* Whether we have positions */
+  bool limits_pinned; /* Nested shaping shares the outer work limits. */
 
   unsigned int idx; /* Cursor into ->info and ->pos arrays */
   unsigned int len; /* Length of ->info and ->pos arrays */

@@ -328,6 +328,7 @@ hb_buffer_t::enter ()
   deallocate_var_all ();
   serial = 0;
   scratch_flags = HB_BUFFER_SCRATCH_FLAG_DEFAULT;
+  if (limits_pinned) return;
   unsigned mul;
   if (likely (!hb_unsigned_mul_overflows (len, HB_BUFFER_MAX_LEN_FACTOR, &mul)))
   {
@@ -340,8 +341,11 @@ hb_buffer_t::enter ()
 void
 hb_buffer_t::leave ()
 {
-  max_len = HB_BUFFER_MAX_LEN_DEFAULT;
-  max_ops = HB_BUFFER_MAX_OPS_DEFAULT;
+  if (!limits_pinned)
+  {
+    max_len = HB_BUFFER_MAX_LEN_DEFAULT;
+    max_ops = HB_BUFFER_MAX_OPS_DEFAULT;
+  }
   deallocate_var_all ();
   serial = 0;
 }

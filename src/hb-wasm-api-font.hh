@@ -136,6 +136,7 @@ HB_WASM_API (position_t, font_get_glyph_h_advance) (HB_WASM_EXEC_ENV
   if (unlikely (!HB_WASM_CHARGE (1024)))
     return 0;
 
+  HB_WASM_METER_GLYPH_WORK ();
   return hb_font_get_glyph_h_advance (font, glyph);
 }
 
@@ -148,6 +149,7 @@ HB_WASM_API (position_t, font_get_glyph_v_advance) (HB_WASM_EXEC_ENV
   if (unlikely (!HB_WASM_CHARGE (1024)))
     return 0;
 
+  HB_WASM_METER_GLYPH_WORK ();
   return hb_font_get_glyph_v_advance (font, glyph);
 }
 
@@ -167,6 +169,7 @@ HB_WASM_API (bool_t, font_get_glyph_extents) (HB_WASM_EXEC_ENV
   if (unlikely (!HB_WASM_CHARGE (4096)))
     return false;
 
+  HB_WASM_METER_GLYPH_WORK ();
   return hb_font_get_glyph_extents (font, glyph,
 				    (hb_glyph_extents_t *) extents);
 }
@@ -206,6 +209,7 @@ HB_WASM_API (bool_t, font_copy_glyph_outline) (HB_WASM_EXEC_ENV
   hb_outline_t hb_outline;
   auto *funcs = hb_outline_recording_pen_get_funcs ();
 
+  HB_WASM_METER_GLYPH_WORK ();
   hb_font_draw_glyph (font, glyph, funcs, &hb_outline);
 
   /* We know what it took to draw only now. */

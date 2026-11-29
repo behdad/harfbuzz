@@ -34,6 +34,7 @@
 
 #include "hb-ot-cff2-table.hh"
 #include "hb-cff2-interp-cs.hh"
+#include "hb-wasm-work.hh"
 #include "hb-draw.hh"
 
 using namespace CFF;
@@ -132,7 +133,7 @@ bool OT::cff2::accelerator_t::get_extents_at (hb_font_t *font,
   cff2_cs_interp_env_t<number_t> env (str, *this, fd, coords.arrayZ, coords.length);
   cff2_cs_interpreter_t<cff2_cs_opset_extents_t, cff2_extents_param_t, number_t> interp (env);
   cff2_extents_param_t  param;
-  if (unlikely (!interp.interpret (param, budget))) return false;
+  if (unlikely (!hb_with_wasm_glyph_budget (budget, [&] (int64_t *steps) { return interp.interpret (param, steps); }))) return false;
 
   /* An axis with no extent collapses to the origin. */
   bool has_x = param.min_x < param.max_x;
@@ -230,7 +231,7 @@ bool OT::cff2::accelerator_t::get_path_at (hb_font_t *font, hb_codepoint_t glyph
   cff2_cs_interp_env_t<number_t> env (str, *this, fd, coords.arrayZ, coords.length);
   cff2_cs_interpreter_t<cff2_cs_opset_path_t, cff2_path_param_t, number_t> interp (env);
   cff2_path_param_t param (font, draw_session);
-  if (unlikely (!interp.interpret (param, budget))) return false;
+  if (unlikely (!hb_with_wasm_glyph_budget (budget, [&] (int64_t *steps) { return interp.interpret (param, steps); }))) return false;
   return true;
 }
 

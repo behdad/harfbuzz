@@ -36,6 +36,7 @@
 #include "hb-algs.hh"
 #include "hb-ot-cff1-table.hh"
 #include "hb-cff1-interp-cs.hh"
+#include "hb-wasm-work.hh"
 
 using namespace CFF;
 
@@ -402,7 +403,7 @@ bool _get_bounds (const OT::cff1::accelerator_t *cff, hb_codepoint_t glyph, boun
   env.set_in_seac (in_seac);
   cff1_cs_interpreter_t<cff1_cs_opset_extents_t, cff1_extents_param_t> interp (env);
   cff1_extents_param_t param (cff);
-  if (unlikely (!interp.interpret (param, budget))) return false;
+  if (unlikely (!hb_with_wasm_glyph_budget (budget, [&] (int64_t *steps) { return interp.interpret (param, steps); }))) return false;
   bounds = param.bounds;
   return true;
 }
@@ -540,7 +541,7 @@ bool _get_path (const OT::cff1::accelerator_t *cff, hb_font_t *font, hb_codepoin
   env.set_in_seac (in_seac);
   cff1_cs_interpreter_t<cff1_cs_opset_path_t, cff1_path_param_t> interp (env);
   cff1_path_param_t param (cff, font, draw_session, delta);
-  if (unlikely (!interp.interpret (param, budget))) return false;
+  if (unlikely (!hb_with_wasm_glyph_budget (budget, [&] (int64_t *steps) { return interp.interpret (param, steps); }))) return false;
 
   /* Let's end the path specially since it is called inside seac also */
   param.end_path ();

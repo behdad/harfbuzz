@@ -30,6 +30,11 @@
 
 #include "hb.hh"
 
+#include "hb-wasm-work.hh"
+#if defined (HAVE_WASM) && !defined (HB_NO_WASM_BUDGET)
+thread_local int64_t *_hb_wasm_glyph_steps = nullptr;
+#endif
+
 #include "hb-open-type.hh"
 #include "hb-face.hh"
 

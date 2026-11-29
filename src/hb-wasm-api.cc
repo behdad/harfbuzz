@@ -27,6 +27,33 @@
 #ifdef HAVE_WASM
 
 #include "hb-wasm-api.hh"
+#include "hb-wasm-work.hh"
+
+#ifndef HB_NO_WASM_BUDGET
+struct hb_wasm_glyph_scope_t
+{
+  hb_wasm_shape_plan_t *plan;
+  int64_t *saved;
+  int64_t initial;
+  int64_t remaining;
+
+  explicit hb_wasm_glyph_scope_t (hb_wasm_shape_plan_t *plan_)
+    : plan (plan_), saved (_hb_wasm_glyph_steps),
+      initial (plan ? (int64_t) (plan->work_left / 8) : 0), remaining (initial)
+  { _hb_wasm_glyph_steps = &remaining; }
+
+  ~hb_wasm_glyph_scope_t ()
+  {
+    _hb_wasm_glyph_steps = saved;
+    if (plan)
+      plan->charge (remaining < 0 ? plan->work_left + 1 :
+                    (uint64_t) (initial - remaining) * 8);
+  }
+};
+#define HB_WASM_METER_GLYPH_WORK() hb_wasm_glyph_scope_t glyph_work (HB_WASM_PLAN)
+#else
+#define HB_WASM_METER_GLYPH_WORK() do {} while (0)
+#endif
 
 #define module_inst wasm_runtime_get_module_inst (exec_env)
 
