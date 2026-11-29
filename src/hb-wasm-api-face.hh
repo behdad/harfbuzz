@@ -26,6 +26,7 @@
 #define HB_WASM_API_FACE_HH
 
 #include "hb-wasm-api.hh"
+#include "hb-face.hh"
 
 namespace hb {
 namespace wasm {
@@ -64,6 +65,7 @@ HB_WASM_API (ptr_t(face_t), face_create) (HB_WASM_EXEC_ENV
 
   hb_face_t *face = hb_face_create(hb_blob, index);
   hb_blob_destroy (hb_blob);
+  if (face != hb_face_get_empty ()) face->transient_layout = true;
 
   /* The instance owns the face, and destroys it when it goes. */
   HB_OBJ2REF_OWNED (face);

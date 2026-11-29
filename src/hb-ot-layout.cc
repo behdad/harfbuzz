@@ -1631,8 +1631,8 @@ hb_ot_layout_lookup_would_substitute_with_buffer (hb_face_t            *face,
   OT::hb_would_apply_context_t c (face, glyphs, glyphs_length, zero_context, buffer);
 
   const OT::SubstLookup& l = gsub->table->get_lookup (lookup_index);
-  auto *accel = gsub->get_accel (lookup_index);
-  return accel && l.would_apply (&c, accel);
+  auto accel = gsub->get_accel (lookup_index, buffer);
+  return accel && l.would_apply (&c, &*accel);
 }
 
 
@@ -2133,7 +2133,7 @@ inline void hb_ot_map_t::apply (const Proxy &proxy,
 
       unsigned int lookup_index = lookup.index;
 
-      auto *accel = proxy.accel.get_accel (lookup_index);
+      auto accel = proxy.accel.get_accel (lookup_index, buffer);
       if (unlikely (!accel)) continue;
 
       if (buffer->messaging () &&

@@ -7150,6 +7150,11 @@ struct GSUBGPOS
 
       this->lookup_count = table->get_lookup_count ();
 
+      if (face->transient_layout)
+      {
+        this->accels = nullptr;
+        return;
+      }
       this->accels = (hb_atomic_t<hb_ot_layout_lookup_accelerator_t *> *) hb_calloc (this->lookup_count, sizeof (*accels));
       if (unlikely (!this->accels))
       {
@@ -7160,7 +7165,7 @@ struct GSUBGPOS
     }
     ~accelerator_t ()
     {
-      for (unsigned int i = 0; i < this->lookup_count; i++)
+      for (unsigned int i = 0; this->accels && i < this->lookup_count; i++)
       {
 	auto *accel = this->accels[i].get_relaxed ();
 	if (accel)
@@ -7177,9 +7182,39 @@ struct GSUBGPOS
     hb_blob_ptr_t<T> borrow_sanitized_table () const
     { return sanitized_table.get_blob (); }
 
-    hb_ot_layout_lookup_accelerator_t *get_accel (unsigned lookup_index) const
+    struct lookup_ref_t
     {
-      if (unlikely (lookup_index >= lookup_count)) return nullptr;
+      using accel_t = hb_ot_layout_lookup_accelerator_t;
+      lookup_ref_t (accel_t *ptr, bool owned = false) : ptr (ptr), owned (owned) {}
+      lookup_ref_t (const lookup_ref_t &) = delete;
+      lookup_ref_t (lookup_ref_t &&other) : ptr (other.ptr), owned (other.owned)
+      { other.owned = false; }
+      ~lookup_ref_t () { if (owned && ptr) { ptr->fini (); hb_free (ptr); } }
+      explicit operator bool () const { return ptr; }
+      const accel_t *operator -> () const { return ptr; }
+      const accel_t &operator * () const { return *ptr; }
+
+      private:
+      accel_t *ptr;
+      bool owned;
+    };
+
+    lookup_ref_t get_accel (unsigned lookup_index, hb_buffer_t *buffer) const
+    {
+      if (unlikely (lookup_index >= lookup_count)) return {nullptr};
+      if (unlikely (!accels))
+      {
+        const auto &lookup = table->get_lookup (lookup_index);
+        unsigned cost = 1 + lookup.get_subtable_count ();
+        if (buffer && unlikely (buffer->max_ops < (int) cost))
+        {
+          buffer->max_ops = -1;
+          buffer->successful = false;
+          return {nullptr};
+        }
+        if (buffer) buffer->max_ops -= (int) cost;
+        return {hb_ot_layout_lookup_accelerator_t::create (lookup), true};
+      }
 
     retry:
       auto *accel = accels[lookup_index].get_acquire ();
@@ -7187,7 +7222,7 @@ struct GSUBGPOS
       {
 	accel = hb_ot_layout_lookup_accelerator_t::create (table->get_lookup (lookup_index));
 	if (unlikely (!accel))
-	  return nullptr;
+	  return {nullptr};
 
 	if (unlikely (!accels[lookup_index].cmpexch (nullptr, accel)))
 	{
@@ -7197,7 +7232,7 @@ struct GSUBGPOS
 	}
       }
 
-      return accel;
+      return {accel};
     }
 
     /* Keep full sanitization independent of shaping's lazy sanitization. */

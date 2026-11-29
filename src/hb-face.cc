@@ -271,6 +271,12 @@ hb_face_create (hb_blob_t    *blob,
 				   nullptr);
 
   face->index = index;
+  const auto *file = face != hb_face_get_empty () ? blob->as<OT::OpenTypeFontFile> () : nullptr;
+  if (file && file->get_tag () == OT::OpenTypeFontFile::TTCTag)
+  {
+    unsigned count = file->get_face_count ();
+    face->transient_layout = count > 4 && blob->length / count < 65536;
+  }
 
   return face;
 }

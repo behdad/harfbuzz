@@ -77,6 +77,10 @@ struct hb_face_t
   hb_atomic_t<plan_node_t *> last_shape_plan;
 #endif
 
+  /* Guest-created faces and densely packed collections keep the expensive
+   * layout accelerators only for the lookup that uses them. */
+  bool transient_layout;
+
   hb_blob_t *reference_table (hb_tag_t tag) const
   {
     hb_blob_t *blob;

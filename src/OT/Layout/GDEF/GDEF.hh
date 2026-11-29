@@ -1004,7 +1004,7 @@ struct GDEF
       {
 	const auto &mark_sets = table->get_mark_glyph_sets ();
 	unsigned count = mark_sets.get_count ();
-	if (mark_glyph_set_bitmaps.resize (count))
+	if (!face->transient_layout && mark_glyph_set_bitmaps.resize (count))
 	  for (unsigned i = 0; i < count; i++)
 	  {
 	    auto &bitmap = mark_glyph_set_bitmaps.arrayZ[i];
@@ -1056,7 +1056,8 @@ struct GDEF
     bool mark_set_covers (unsigned int set_index, hb_codepoint_t glyph_id) const
     {
 #ifndef HB_NO_GDEF_CACHE
-      // We can access arrayZ directly because of sanitize_lookup_props() guarantee.
+      if (unlikely (set_index >= mark_glyph_set_bitmaps.length))
+        return table->mark_set_covers (set_index, glyph_id);
       const auto &bitmap = mark_glyph_set_bitmaps.arrayZ[set_index];
       if (likely (!bitmap.glyphs.in_error ()))
 	return bitmap.glyphs.has (glyph_id);
@@ -1081,7 +1082,7 @@ struct GDEF
     {
 #ifndef HB_NO_GDEF_CACHE
       if (lookup_props & LookupFlag::UseMarkFilteringSet &&
-	  (lookup_props >> 16) >= mark_glyph_set_bitmaps.length)
+	  (lookup_props >> 16) >= table->get_mark_glyph_sets ().get_count ())
       {
         // Invalid mark filtering set index; unset the flag.
 	lookup_props &= ~LookupFlag::UseMarkFilteringSet;

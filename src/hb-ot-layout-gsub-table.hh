@@ -100,7 +100,7 @@ inline bool SubstLookup::dispatch_recurse_func<hb_ot_apply_context_t> (hb_ot_app
   hb_swap (c->match_positions, saved_match_positions);
 
   bool ret = false;
-  auto *accel = gsub->get_accel (lookup_index);
+  auto accel = gsub->get_accel (lookup_index, c->buffer);
   ret = accel && accel->apply (c, false);
 
   c->set_lookup_index (saved_lookup_index);

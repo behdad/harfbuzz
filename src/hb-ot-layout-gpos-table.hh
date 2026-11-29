@@ -69,7 +69,7 @@ inline bool PosLookup::dispatch_recurse_func<hb_ot_apply_context_t> (hb_ot_apply
   hb_swap (c->match_positions, saved_match_positions);
 
   bool ret = false;
-  auto *accel = gpos->get_accel (lookup_index);
+  auto accel = gpos->get_accel (lookup_index, c->buffer);
   ret = accel && accel->apply (c, false);
 
   c->set_lookup_index (saved_lookup_index);
