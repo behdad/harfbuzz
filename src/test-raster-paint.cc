@@ -73,9 +73,70 @@ get_extend (hb_color_line_t *color_line HB_UNUSED,
   return HB_PAINT_EXTEND_PAD;
 }
 
+static void
+test_storage_limit ()
+{
+  auto *paint = hb_raster_paint_create_or_fail ();
+  hb_always_assert (paint);
+  auto *funcs = hb_raster_paint_get_funcs (paint);
+  hb_raster_extents_t ext = {0, 0, 16, 16, 0};
+  /* Two BGRA surfaces and one alpha mask. */
+  paint->storage_limit = ext.width * ext.height * (4 + 4 + 1);
+  hb_raster_paint_set_extents (paint, &ext);
+  hb_paint_push_group (funcs, paint);
+  push_box_clip (funcs, paint, 1, 1, 12, 12);
+  hb_paint_pop_clip (funcs, paint);
+  hb_paint_pop_group (funcs, paint, HB_PAINT_COMPOSITE_MODE_SRC_OVER);
+  hb_always_assert (paint->surface_cache && paint->clip_cache);
+  uint64_t cached_bytes = paint->storage_bytes;
+  for (unsigned i = 0; i < 3; i++)
+  {
+    hb_raster_image_t *image = hb_raster_paint_render (paint);
+    hb_always_assert (image && paint->storage_bytes == cached_bytes - image->buffer.allocated);
+    hb_raster_paint_recycle_image (paint, image);
+    hb_always_assert (paint->storage_bytes == cached_bytes);
+    hb_raster_paint_set_extents (paint, &ext);
+    hb_paint_push_group (funcs, paint);
+    hb_paint_pop_group (funcs, paint, HB_PAINT_COMPOSITE_MODE_SRC_OVER);
+  }
+  hb_paint_color (funcs, paint, false, HB_COLOR (0, 0, 255, 255));
+  hb_paint_push_group (funcs, paint);
+  push_box_clip (funcs, paint, 1, 1, 12, 12);
+  hb_always_assert (!paint->clip_stack.arrayZ[paint->clip_stack.length - 1].is_empty ());
+  push_box_clip (funcs, paint, 2, 2, 10, 10);
+  hb_always_assert (paint->clip_stack.arrayZ[paint->clip_stack.length - 1].is_empty ());
+  hb_paint_pop_clip (funcs, paint);
+  hb_paint_pop_clip (funcs, paint);
+
+  /* Even after evicting the idle mask, a third surface cannot fit. */
+  hb_paint_push_group (funcs, paint);
+  hb_always_assert (!paint->clip_cache && paint->surface_stack.length == 2);
+  hb_paint_color (funcs, paint, false, HB_COLOR (255, 0, 0, 255));
+  hb_paint_pop_group (funcs, paint, HB_PAINT_COMPOSITE_MODE_SRC);
+  hb_paint_pop_group (funcs, paint, HB_PAINT_COMPOSITE_MODE_SRC);
+
+  hb_raster_image_t *image = hb_raster_paint_render (paint);
+  hb_always_assert (image);
+  const uint8_t *pixels = hb_raster_image_get_buffer (image);
+  for (unsigned i = 0; i < ext.width * ext.height; i++, pixels += 4)
+    hb_always_assert (pixels[0] == 0 && pixels[1] == 0 && pixels[2] == 255 && pixels[3] == 255);
+  hb_raster_image_destroy (image);
+
+  /* A caller-sized root can exceed the limit on its own. */
+  hb_raster_extents_t large = {0, 0, 32, 32, 0};
+  hb_raster_paint_set_extents (paint, &large);
+  hb_paint_color (funcs, paint, false, HB_COLOR (255, 0, 0, 255));
+  image = hb_raster_paint_render (paint);
+  hb_always_assert (image && hb_raster_image_get_buffer (image)[0] == 255);
+  hb_raster_paint_recycle_image (paint, image);
+  hb_always_assert (!paint->surface_cache);
+  hb_raster_paint_destroy (paint);
+}
+
 int
 main ()
 {
+  test_storage_limit ();
   hb_raster_paint_t *paint = hb_raster_paint_create_or_fail ();
   hb_always_assert (paint);
   hb_paint_funcs_t *funcs = hb_raster_paint_get_funcs (paint);

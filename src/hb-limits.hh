@@ -240,6 +240,12 @@
 #define HB_RASTER_MAX_BUFFER_SIZE ((size_t) 1 << 30)
 #endif
 
+/* Combined backing storage of a paint context's group surfaces and clip
+ * masks, including caches. A larger explicit root surface can stand alone. */
+#ifndef HB_RASTER_MAX_PAINT_STORAGE
+#define HB_RASTER_MAX_PAINT_STORAGE ((uint64_t) 256 << 20)
+#endif
+
 /* Maximum surface dimension (pixels per side) when extents are derived
  * from font data (glyph extents, accumulated outline bounds, or the header
  * of an embedded PNG image about to be decoded).  Bounds
