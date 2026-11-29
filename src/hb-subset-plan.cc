@@ -576,16 +576,21 @@ _create_glyph_map_gsub (const hb_set_t* glyph_set_gsub,
   hb_codepoint_t max_gid = HB_SET_VALUE_INVALID;
   hb_set_previous (glyph_set_gsub, &max_gid);
   unsigned flat_size = max_gid == HB_SET_VALUE_INVALID ? 0 : max_gid + 1;
-  if (unlikely (!out_flat->resize_dirty (flat_size)))
-    return false;
-  hb_memset (out_flat->arrayZ, 0xFF, flat_size * sizeof (hb_codepoint_t));
+  unsigned population = glyph_set_gsub->get_population ();
+  /* Use the hash map alone for sparse ranges beyond 16-bit glyph IDs. */
+  if (flat_size <= 65536u || flat_size <= 4ull * population)
+  {
+    if (unlikely (!out_flat->resize_dirty (flat_size)))
+      return false;
+    hb_memset (out_flat->arrayZ, 0xFF, flat_size * sizeof (hb_codepoint_t));
+  }
 
-  out->alloc (glyph_set_gsub->get_population ());
+  if (unlikely (!out->alloc (population))) return false;
   for (auto gid : *glyph_set_gsub)
   {
     hb_codepoint_t new_gid = glyph_map->get (gid);
     out->set (gid, new_gid);
-    out_flat->arrayZ[gid] = new_gid;
+    if (out_flat->length) out_flat->arrayZ[gid] = new_gid;
   }
   return !out->in_error ();
 }
@@ -922,12 +927,14 @@ hb_subset_plan_t::hb_subset_plan_t (hb_face_t *face,
         glyph_map->get(unicode_to_new_gid_list.arrayZ[i].second);
   }
 
-  bounds_width_vec.resize_dirty  (_num_output_glyphs);
-  for (auto &v : bounds_width_vec)
-    v = 0xFFFFFFFF;
-  bounds_height_vec.resize_dirty  (_num_output_glyphs);
-  for (auto &v : bounds_height_vec)
-    v = 0xFFFFFFFF;
+  if (normalized_coords)
+  {
+    if (unlikely (!check_success (bounds_width_vec.resize_dirty (_num_output_glyphs) &&
+				  bounds_height_vec.resize_dirty (_num_output_glyphs))))
+      return;
+    for (auto &v : bounds_width_vec) v = 0xFFFFFFFF;
+    for (auto &v : bounds_height_vec) v = 0xFFFFFFFF;
+  }
 
 #ifndef HB_NO_SUBSET_LAYOUT    
   if (!drop_tables.has (HB_OT_TAG_GDEF))
