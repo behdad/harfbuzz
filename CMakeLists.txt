@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.14)
 project(harfbuzz)
 
+include (GNUInstallDirs)
+
 message(WARNING "The main build system for HarfBuzz is Meson. CMake build support is community-maintained and is not actively supported by HarfBuzz developers.")
 
 if(POLICY CMP0063)
@@ -396,9 +398,7 @@ if (HB_HAVE_ICU)
 
   list(APPEND project_headers ${PROJECT_SOURCE_DIR}/src/hb-icu.h)
 
-  get_target_property(ICU_UC_LIBRARY ICU::uc IMPORTED_LOCATION)
-  list(APPEND THIRD_PARTY_LIBS ${ICU_UC_LIBRARY})
-  include_directories(${ICU_INCLUDE_DIRS})
+  list(APPEND THIRD_PARTY_LIBS ICU::uc)
 endif ()
 
 if (APPLE AND HB_HAVE_CORETEXT)
@@ -914,9 +914,16 @@ if (HB_HAVE_INTROSPECTION)
   # Get the other dependent libraries we used to build HarfBuzz/HarfBuzz-GObject
   set (extra_libs "")
   foreach (extra_lib ${THIRD_PARTY_LIBS})
-    # We don't want the .lib extension here...
-    string(REPLACE ".lib" "" extra_lib_stripped "${extra_lib}")
-    list(APPEND extra_libs "--extra-library=${extra_lib_stripped}")
+    if (extra_lib STREQUAL "Threads::Threads")
+      # The HarfBuzz libraries already link to threads. This target has no file.
+      continue()
+    elseif (TARGET "${extra_lib}")
+      set (scanner_lib "$<TARGET_LINKER_FILE:${extra_lib}>")
+    else ()
+      # We don't want the .lib extension here...
+      string(REPLACE ".lib" "" scanner_lib "${extra_lib}")
+    endif ()
+    list(APPEND extra_libs "--extra-library=${scanner_lib}")
   endforeach ()
 
   set (introspected_sources)
@@ -965,9 +972,7 @@ if (HB_HAVE_INTROSPECTION)
       --pkg-export=harfbuzz-gobject
       --c-include=hb-gobject.h
       --cflags-begin
-      -I${PROJECT_SOURCE_DIR}/src
-      -I${PROJECT_BINARY_DIR}/src
-      ${hb_includedir_cflags}
+      "-I$<JOIN:$<TARGET_PROPERTY:harfbuzz-gobject,INCLUDE_DIRECTORIES>,;-I>"
       ${hb_defines_cflags}
       -DHB_NO_SINGLE_HEADER_ERROR
       -DHB_HAVE_GOBJECT
@@ -980,6 +985,8 @@ if (HB_HAVE_INTROSPECTION)
       --filelist ${CMAKE_CURRENT_BINARY_DIR}/src/hb_gir_list
       -o ${hb_libpath}/HarfBuzz-0.0.gir
     DEPENDS harfbuzz-gobject harfbuzz ${CMAKE_CURRENT_BINARY_DIR}/src/hb_gir_list
+    COMMAND_EXPAND_LISTS
+    VERBATIM
   )
 
   add_custom_command(
@@ -1132,7 +1139,6 @@ endif ()
 
 
 ## Install
-include (GNUInstallDirs)
 
 if (NOT SKIP_INSTALL_HEADERS AND NOT SKIP_INSTALL_ALL)
   install(FILES ${project_headers} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/harfbuzz)
@@ -1306,14 +1312,18 @@ if (NOT SKIP_INSTALL_LIBRARIES AND NOT SKIP_INSTALL_ALL)
   endif ()
   make_hb_features_h()
   install(TARGETS ${hb_install_targets}
-    EXPORT harfbuzzConfig
+    EXPORT harfbuzzTargets
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     FRAMEWORK DESTINATION Library/Frameworks
     COMPONENT runtime OPTIONAL
   )
-  install(EXPORT harfbuzzConfig
+  configure_file(harfbuzzConfig.cmake.in harfbuzzConfig.cmake @ONLY)
+  install(FILES "${CMAKE_CURRENT_BINARY_DIR}/harfbuzzConfig.cmake"
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/harfbuzz
+  )
+  install(EXPORT harfbuzzTargets
     NAMESPACE harfbuzz::
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/harfbuzz
   )
