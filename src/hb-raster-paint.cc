@@ -331,7 +331,7 @@ hb_raster_paint_finalize_path_clip (hb_raster_paint_t *c,
   }
 
   hb_raster_clip_t new_clip = c->acquire_clip (w, h);
-  if (unlikely (!new_clip.alloc_alpha ()))
+  if (unlikely (!c->alloc_clip_alpha (new_clip)))
   {
     hb_raster_draw_recycle_image (rdr, mask_img);
     hb_raster_paint_push_empty_clip (c, w, h);
@@ -558,7 +558,7 @@ hb_raster_paint_push_clip_rectangle (hb_paint_funcs_t *pfuncs HB_UNUSED,
   {
     /* Fast path: intersect an axis-aligned rect with an existing alpha clip. */
     new_clip.is_rect = false;
-    if (unlikely (!new_clip.alloc_alpha ()))
+    if (unlikely (!c->alloc_clip_alpha (new_clip)))
     {
       hb_raster_paint_push_empty_clip (c, w, h);
       return;
@@ -587,7 +587,7 @@ hb_raster_paint_push_clip_rectangle (hb_paint_funcs_t *pfuncs HB_UNUSED,
   {
     /* General case: rasterize transformed quad as alpha mask */
     new_clip.is_rect = false;
-    if (unlikely (!new_clip.alloc_alpha ()))
+    if (unlikely (!c->alloc_clip_alpha (new_clip)))
     {
       hb_raster_paint_push_empty_clip (c, w, h);
       return;
@@ -781,7 +781,11 @@ hb_raster_paint_push_group (hb_paint_funcs_t *pfuncs HB_UNUSED,
 
   /* Clearing the surface costs what was last painted on it. */
   hb_raster_image_t *new_surf = c->take_surface ();
-  if (unlikely (!new_surf)) return;
+  if (unlikely (!new_surf))
+  {
+    c->pixel_remaining = -1;
+    return;
+  }
   if (unlikely (!c->charge_work (new_surf->painted.get_area ())))
   {
     c->release_surface (new_surf);
@@ -790,7 +794,10 @@ hb_raster_paint_push_group (hb_paint_funcs_t *pfuncs HB_UNUSED,
   new_surf->clear_painted ();
 
   if (unlikely (!c->surface_stack.push_or_fail (new_surf)))
+  {
     c->release_surface (new_surf);
+    c->pixel_remaining = -1;
+  }
 }
 
 static void
@@ -2682,6 +2689,7 @@ hb_raster_paint_render (hb_raster_paint_t *paint)
       return nullptr;
   }
 
+  paint->storage_bytes -= result->buffer.allocated;
   return result;
 }
 
@@ -2754,6 +2762,13 @@ hb_raster_paint_recycle_image (hb_raster_paint_t  *paint,
 			       hb_raster_image_t  *image)
 {
   if (unlikely (!image)) return;
+  /* The caller can supply an independently allocated image. */
+  if (unlikely (image->buffer.in_error () ||
+                !paint->reserve_storage (image->buffer.allocated, paint->storage_limit)))
+  {
+    hb_raster_image_destroy (image);
+    return;
+  }
   /* What it holds is not ours to know. */
   image->painted = {0, 0, image->extents.width, image->extents.height};
   paint->release_surface (image);
