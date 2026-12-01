@@ -2572,13 +2572,16 @@ hb_font_set_funcs (hb_font_t         *font,
     return;
   }
 
-  if (font->destroy)
-    font->destroy (font->user_data);
-
   if (!klass)
     klass = hb_font_funcs_get_empty ();
 
+  /* The font's user data can hold the only reference to @klass, so acquire
+   * it before the destroy callback that may release it runs. */
   hb_font_funcs_reference (klass);
+
+  if (font->destroy)
+    font->destroy (font->user_data);
+
   hb_font_funcs_destroy (font->klass);
   font->klass = klass;
   font->user_data = font_data;

@@ -670,6 +670,48 @@ test_fontfuncs_parallels (void)
   hb_font_destroy (font2);
 }
 
+static hb_font_funcs_t *replacement_ffuncs;
+static int replacement_ffuncs_destroyed;
+static hb_user_data_key_t replacement_key;
+
+static void
+replacement_ffuncs_destroy (void *data HB_UNUSED)
+{
+  replacement_ffuncs_destroyed = 1;
+}
+
+static void
+font_data_destroy_releasing_ffuncs (void *data HB_UNUSED)
+{
+  hb_font_funcs_destroy (replacement_ffuncs);
+}
+
+/* The font's user data can own the funcs object that replaces the font's
+ * current one, so the new funcs must be referenced before the old user
+ * data is destroyed. */
+static void
+test_fontfuncs_set_releases_after_acquiring (void)
+{
+  hb_font_t *font = hb_font_create (hb_face_get_empty ());
+  hb_font_funcs_t *ffuncs = hb_font_funcs_create ();
+
+  replacement_ffuncs = hb_font_funcs_create ();
+  replacement_ffuncs_destroyed = 0;
+  hb_font_funcs_set_user_data (replacement_ffuncs, &replacement_key,
+			       (void *) 1, replacement_ffuncs_destroy, TRUE);
+
+  hb_font_set_funcs (font, ffuncs, NULL, font_data_destroy_releasing_ffuncs);
+  hb_font_funcs_destroy (ffuncs);
+  g_assert_cmpint (replacement_ffuncs_destroyed, ==, 0);
+
+  hb_font_set_funcs (font, replacement_ffuncs, NULL, NULL);
+  g_assert_cmpint (replacement_ffuncs_destroyed, ==, 0);
+
+  hb_font_destroy (font);
+  g_assert_cmpint (replacement_ffuncs_destroyed, ==, 1);
+}
+
+
 static void
 test_font_empty (void)
 {
@@ -1812,6 +1854,7 @@ main (int argc, char **argv)
   hb_test_add (test_fontfuncs_nil);
   hb_test_add (test_fontfuncs_subclassing);
   hb_test_add (test_fontfuncs_parallels);
+  hb_test_add (test_fontfuncs_set_releases_after_acquiring);
 #ifndef HB_NO_HINTING
   hb_test_add (test_gpos_contour_point_ppem_guard);
 #endif
