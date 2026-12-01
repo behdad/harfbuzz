@@ -14,22 +14,26 @@ The command-line tools (`hb-view`, `hb-shape`, `hb-info`, `hb-subset`) require
 _GLib_, while `hb-view` also requires _Cairo_.  Most of the test suite requires
 _GLib_ to run.
 
-On Linux, install the development packages for FreeType, Cairo, and GLib. For
-example, on Ubuntu / Debian, you would do:
+On Linux, install the development packages for FreeType, Cairo, and GLib, plus
+the optional integration libraries. For example, on Ubuntu / Debian, you would
+do:
 
-    $ sudo apt-get install meson pkg-config ragel gtk-doc-tools gcc g++ libfreetype6-dev libglib2.0-dev libcairo2-dev
+    $ sudo apt-get install meson pkg-config help2man gtk-doc-tools gcc g++ libfreetype6-dev libglib2.0-dev libcairo2-dev libgraphite2-dev libicu-dev libpng-dev zlib1g-dev libchafa-dev libglew-dev libglfw3-dev libgl-dev
 
 whereas on Fedora, RHEL, CentOS, and other Red Hat based systems you would do:
 
-    $ sudo dnf install meson pkgconfig gtk-doc gcc gcc-c++ freetype-devel glib2-devel cairo-devel
+    $ sudo dnf install meson pkgconfig help2man gtk-doc gcc gcc-c++ freetype-devel glib2-devel cairo-devel graphite2-devel libicu-devel libpng-devel zlib-devel chafa-devel glew-devel glfw-devel mesa-libGL-devel
 
 and on ArchLinux and Manjaro:
 
-    $ sudo pacman -Suy meson pkg-config ragel gcc freetype2 glib2 glib2-devel cairo
+    $ sudo pacman -Suy meson pkg-config help2man gcc freetype2 glib2 glib2-devel cairo graphite icu libpng zlib chafa glew glfw mesa
 
 On macOS:
 
-    brew install pkg-config ragel gtk-doc freetype glib cairo meson
+    brew install pkg-config help2man gtk-doc freetype glib cairo meson graphite2 icu4c libpng zlib chafa glew glfw
+
+_Ragel_ is only needed to regenerate the parser sources; the generated files
+are included in the repository and in release tarballs.
 
 ## Building HarfBuzz with meson
 
