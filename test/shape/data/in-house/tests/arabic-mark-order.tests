@@ -4,3 +4,4 @@
 ../fonts/21b7fb9c1eeae260473809fbc1fe330f66a507cd.ttf;;U+0649,U+0655,U+0650;[uni0650.small2=0@727,-774+0|uni0655=0@727,-209+0|uni0649=0+1566]
 ../fonts/21b7fb9c1eeae260473809fbc1fe330f66a507cd.ttf;;U+0649,U+0650,U+0655;[uni0650.small2=0@727,-774+0|uni0655=0@727,-209+0|uni0649=0+1566]
 ../fonts/21b7fb9c1eeae260473809fbc1fe330f66a507cd.ttf;;U+0649,U+0650,U+034F,U+0655;[uni0655=0@727,-209+0|space=0+0|uni0650=0@166,0+0|uni0649=0+1566]
+../fonts/24b8d24d00ae86f49791b746da4c9d3f717a51a8.ttf;--no-positions --cluster-level=2;U+0628,U+064E,U+10EF4,U+10EF6,U+10EF9;[uni064E=1|.notdef=4|.notdef=3|.notdef=2|uni0628=0]
