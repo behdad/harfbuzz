@@ -316,6 +316,31 @@ test_set_glyph_extents_overflow (void)
   hb_raster_paint_destroy (paint);
 }
 
+/* Extreme caller origins must not overflow edge bucketing or column
+ * offsets.  Run under UBSan to check the arithmetic as well as the output. */
+static void
+test_extreme_origins (void)
+{
+  const hb_raster_extents_t extents[] = {
+    {INT32_MAX, INT32_MIN + 1, 1, 1, 0},
+    {INT32_MIN, 2, 1, 1, 0},
+    {INT32_MAX, 2, 1, 1, 0},
+    {0, INT32_MAX, 1, 1, 0},
+  };
+  for (const auto &ext : extents)
+  {
+    hb_raster_draw_t *draw = hb_raster_draw_create_or_fail ();
+    g_assert_nonnull (draw);
+    draw_rect (draw, -2.f, 2.f, 2.f, 4.f);
+    hb_raster_draw_set_extents (draw, &ext);
+    hb_raster_image_t *img = hb_raster_draw_render (draw);
+    g_assert_nonnull (img);
+    g_assert_cmpuint (hb_raster_image_get_buffer (img)[0], ==, 0);
+    hb_raster_image_destroy (img);
+    hb_raster_draw_destroy (draw);
+  }
+}
+
 /* ── Test 9: shared work-budget lifecycle ───────────────────────── */
 
 static void
@@ -1549,6 +1574,7 @@ main (int argc, char **argv)
   hb_test_add (test_set_glyph_extents_with_transform);
   hb_test_add (test_image_nonfinite_transform);
   hb_test_add (test_set_glyph_extents_overflow);
+  hb_test_add (test_extreme_origins);
   hb_test_add (test_budget);
   hb_test_add (test_budget_nonfinite_curve);
   hb_test_add (test_budget_curve_too_large);

@@ -1775,6 +1775,13 @@ hb_raster_draw_render (hb_raster_draw_t *draw)
       first_edge[row] = i;
     }
 
+    /* Edge pixel columns are fixed-point x >> HB_RASTER_PIXEL_BITS, so
+     * they fit in +/-2^(31-HB_RASTER_PIXEL_BITS).  Clamping the origin to
+     * that margin keeps (column - x_org) from overflowing in the sweep,
+     * without changing which side of the surface any column lands on. */
+    constexpr int x_org_margin = 1 << (31 - HB_RASTER_PIXEL_BITS);
+    int x_org = hb_clamp (ext.x_origin, INT32_MIN + x_org_margin, INT32_MAX - x_org_margin);
+
     /* Scanline loop with active edge list. */
     draw->active_edges.clear ();
     bool wide_initialized = false;
@@ -1811,10 +1818,10 @@ hb_raster_draw_render (hb_raster_draw_t *draw)
 
 	if (unlikely (use_wide))
 	  edge_sweep_row (draw->row_area_wide.arrayZ, draw->row_cover_wide.arrayZ,
-			  ext.width, ext.x_origin, y_top, e, x_min, x_max);
+			  ext.width, x_org, y_top, e, x_min, x_max);
 	else
 	  edge_sweep_row (draw->row_area.arrayZ, draw->row_cover.arrayZ,
-			  ext.width, ext.x_origin, y_top, e, x_min, x_max);
+			  ext.width, x_org, y_top, e, x_min, x_max);
 	draw->active_edges.arrayZ[write++] = edge_idx;
       }
       draw->active_edges.resize (write);

@@ -1215,8 +1215,8 @@ hb_raster_paint_image (hb_paint_funcs_t *pfuncs HB_UNUSED,
     for (unsigned py = clip.min_y; py < clip.max_y; py++)
     {
       hb_raster_pixel_t *row = (hb_raster_pixel_t *) (surf->buffer.arrayZ + py * surf_stride);
-      float gx = inv_xx * ((float) ((int) clip.min_x + ox) + 0.5f) + inv_xy * ((float) ((int) py + oy) + 0.5f) + inv_x0;
-      float gy = inv_yx * ((float) ((int) clip.min_x + ox) + 0.5f) + inv_yy * ((float) ((int) py + oy) + 0.5f) + inv_y0;
+      float gx = inv_xx * ((float) ((int64_t) clip.min_x + ox) + 0.5f) + inv_xy * ((float) ((int64_t) py + oy) + 0.5f) + inv_x0;
+      float gy = inv_yx * ((float) ((int64_t) clip.min_x + ox) + 0.5f) + inv_yy * ((float) ((int64_t) py + oy) + 0.5f) + inv_y0;
       for (unsigned px = clip.min_x; px < clip.max_x; px++, gx += inv_xx, gy += inv_yx)
       {
 	uint32_t src_px;
@@ -1234,8 +1234,8 @@ hb_raster_paint_image (hb_paint_funcs_t *pfuncs HB_UNUSED,
     {
       hb_raster_pixel_t *row = (hb_raster_pixel_t *) (surf->buffer.arrayZ + py * surf_stride);
       const uint8_t *clip_row = clip.alpha.arrayZ + py * clip.stride;
-      float gx = inv_xx * ((float) ((int) clip.min_x + ox) + 0.5f) + inv_xy * ((float) ((int) py + oy) + 0.5f) + inv_x0;
-      float gy = inv_yx * ((float) ((int) clip.min_x + ox) + 0.5f) + inv_yy * ((float) ((int) py + oy) + 0.5f) + inv_y0;
+      float gx = inv_xx * ((float) ((int64_t) clip.min_x + ox) + 0.5f) + inv_xy * ((float) ((int64_t) py + oy) + 0.5f) + inv_x0;
+      float gy = inv_yx * ((float) ((int64_t) clip.min_x + ox) + 0.5f) + inv_yy * ((float) ((int64_t) py + oy) + 0.5f) + inv_y0;
       for (unsigned px = clip.min_x; px < clip.max_x; px++, gx += inv_xx, gy += inv_yx)
       {
 	uint8_t clip_alpha = clip_row[px];
@@ -1464,8 +1464,8 @@ hb_raster_paint_linear_gradient (hb_paint_funcs_t *pfuncs HB_UNUSED,
       for (unsigned py = clip.min_y; py < clip.max_y; py++)
       {
 	hb_raster_pixel_t *row = (hb_raster_pixel_t *) (surf->buffer.arrayZ + py * stride);
-	float gx = inv_xx * ((float) ((int) clip.min_x + ox) + 0.5f) + inv_xy * ((float) ((int) py + oy) + 0.5f) + inv_x0;
-	float gy = inv_yx * ((float) ((int) clip.min_x + ox) + 0.5f) + inv_yy * ((float) ((int) py + oy) + 0.5f) + inv_y0;
+	float gx = inv_xx * ((float) ((int64_t) clip.min_x + ox) + 0.5f) + inv_xy * ((float) ((int64_t) py + oy) + 0.5f) + inv_x0;
+	float gy = inv_yx * ((float) ((int64_t) clip.min_x + ox) + 0.5f) + inv_yy * ((float) ((int64_t) py + oy) + 0.5f) + inv_y0;
 	if (use_lut)
 	{
 	  for (unsigned px = clip.min_x; px < clip.max_x; px++)
@@ -1496,8 +1496,8 @@ hb_raster_paint_linear_gradient (hb_paint_funcs_t *pfuncs HB_UNUSED,
       {
 	hb_raster_pixel_t *row = (hb_raster_pixel_t *) (surf->buffer.arrayZ + py * stride);
 	const uint8_t *clip_row = clip.alpha.arrayZ + py * clip.stride;
-	float gx = inv_xx * ((float) ((int) clip.min_x + ox) + 0.5f) + inv_xy * ((float) ((int) py + oy) + 0.5f) + inv_x0;
-	float gy = inv_yx * ((float) ((int) clip.min_x + ox) + 0.5f) + inv_yy * ((float) ((int) py + oy) + 0.5f) + inv_y0;
+	float gx = inv_xx * ((float) ((int64_t) clip.min_x + ox) + 0.5f) + inv_xy * ((float) ((int64_t) py + oy) + 0.5f) + inv_x0;
+	float gy = inv_yx * ((float) ((int64_t) clip.min_x + ox) + 0.5f) + inv_yy * ((float) ((int64_t) py + oy) + 0.5f) + inv_y0;
 	if (use_lut)
 	{
 	  for (unsigned px = clip.min_x; px < clip.max_x; px++)
@@ -1666,8 +1666,8 @@ hb_raster_paint_radial_gradient (hb_paint_funcs_t *pfuncs HB_UNUSED,
       for (unsigned py = clip.min_y; py < clip.max_y; py++)
       {
 	hb_raster_pixel_t *row = (hb_raster_pixel_t *) (surf->buffer.arrayZ + py * stride);
-	float gx = inv_xx * ((float) ((int) clip.min_x + ox) + 0.5f) + inv_xy * ((float) ((int) py + oy) + 0.5f) + inv_x0;
-	float gy = inv_yx * ((float) ((int) clip.min_x + ox) + 0.5f) + inv_yy * ((float) ((int) py + oy) + 0.5f) + inv_y0;
+	float gx = inv_xx * ((float) ((int64_t) clip.min_x + ox) + 0.5f) + inv_xy * ((float) ((int64_t) py + oy) + 0.5f) + inv_x0;
+	float gy = inv_yx * ((float) ((int64_t) clip.min_x + ox) + 0.5f) + inv_yy * ((float) ((int64_t) py + oy) + 0.5f) + inv_y0;
 	if (use_lut)
 	{
 	  for (unsigned px = clip.min_x; px < clip.max_x; px++)
@@ -1720,8 +1720,8 @@ hb_raster_paint_radial_gradient (hb_paint_funcs_t *pfuncs HB_UNUSED,
       {
 	hb_raster_pixel_t *row = (hb_raster_pixel_t *) (surf->buffer.arrayZ + py * stride);
 	const uint8_t *clip_row = clip.alpha.arrayZ + py * clip.stride;
-	float gx = inv_xx * ((float) ((int) clip.min_x + ox) + 0.5f) + inv_xy * ((float) ((int) py + oy) + 0.5f) + inv_x0;
-	float gy = inv_yx * ((float) ((int) clip.min_x + ox) + 0.5f) + inv_yy * ((float) ((int) py + oy) + 0.5f) + inv_y0;
+	float gx = inv_xx * ((float) ((int64_t) clip.min_x + ox) + 0.5f) + inv_xy * ((float) ((int64_t) py + oy) + 0.5f) + inv_x0;
+	float gy = inv_yx * ((float) ((int64_t) clip.min_x + ox) + 0.5f) + inv_yy * ((float) ((int64_t) py + oy) + 0.5f) + inv_y0;
 	if (use_lut)
 	{
 	  for (unsigned px = clip.min_x; px < clip.max_x; px++)
@@ -1876,8 +1876,8 @@ hb_raster_paint_sweep_gradient (hb_paint_funcs_t *pfuncs HB_UNUSED,
       for (unsigned py = clip.min_y; py < clip.max_y; py++)
       {
 	hb_raster_pixel_t *row = (hb_raster_pixel_t *) (surf->buffer.arrayZ + py * stride);
-	float gx = inv_xx * ((float) ((int) clip.min_x + ox) + 0.5f) + inv_xy * ((float) ((int) py + oy) + 0.5f) + inv_x0;
-	float gy = inv_yx * ((float) ((int) clip.min_x + ox) + 0.5f) + inv_yy * ((float) ((int) py + oy) + 0.5f) + inv_y0;
+	float gx = inv_xx * ((float) ((int64_t) clip.min_x + ox) + 0.5f) + inv_xy * ((float) ((int64_t) py + oy) + 0.5f) + inv_x0;
+	float gy = inv_yx * ((float) ((int64_t) clip.min_x + ox) + 0.5f) + inv_yy * ((float) ((int64_t) py + oy) + 0.5f) + inv_y0;
 	if (use_lut)
 	{
 	  for (unsigned px = clip.min_x; px < clip.max_x; px++)
@@ -1912,8 +1912,8 @@ hb_raster_paint_sweep_gradient (hb_paint_funcs_t *pfuncs HB_UNUSED,
       {
 	hb_raster_pixel_t *row = (hb_raster_pixel_t *) (surf->buffer.arrayZ + py * stride);
 	const uint8_t *clip_row = clip.alpha.arrayZ + py * clip.stride;
-	float gx = inv_xx * ((float) ((int) clip.min_x + ox) + 0.5f) + inv_xy * ((float) ((int) py + oy) + 0.5f) + inv_x0;
-	float gy = inv_yx * ((float) ((int) clip.min_x + ox) + 0.5f) + inv_yy * ((float) ((int) py + oy) + 0.5f) + inv_y0;
+	float gx = inv_xx * ((float) ((int64_t) clip.min_x + ox) + 0.5f) + inv_xy * ((float) ((int64_t) py + oy) + 0.5f) + inv_x0;
+	float gy = inv_yx * ((float) ((int64_t) clip.min_x + ox) + 0.5f) + inv_yy * ((float) ((int64_t) py + oy) + 0.5f) + inv_y0;
 	if (use_lut)
 	{
 	  for (unsigned px = clip.min_x; px < clip.max_x; px++)
