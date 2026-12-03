@@ -692,6 +692,7 @@ postprocess_glyphs_arabic (const hb_ot_shape_plan_t *plan,
 
 /* https://www.unicode.org/reports/tr53/ */
 
+/* Unicode Modifier_Combining_Mark property (PropList.txt). */
 static const hb_codepoint_t
 modifier_combining_marks[] =
 {
@@ -709,6 +710,9 @@ modifier_combining_marks[] =
   0x08CFu, /* ARABIC LARGE ROUND DOT BELOW */
   0x08D3u, /* ARABIC SMALL LOW WAW */
   0x08F3u, /* ARABIC SMALL HIGH WAW */
+  0x10EF4u, /* ARABIC SMALL LOW NOON WITH FATHA */
+  0x10EF6u, /* ARABIC SMALL LOW NOON WITH DAMMA */
+  0x10EF9u, /* ARABIC MARK CROWN */
 };
 
 static inline bool
