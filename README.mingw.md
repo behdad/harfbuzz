@@ -26,6 +26,7 @@ a few different ways to build and test HarfBuzz for Windows.
 1. Install Wine.
 
   - Fedora: `dnf install wine`.
+  - openSUSE: `zypper install wine`.
   - Ubuntu, 32bit: `apt install wine wine32`.
   - Ubuntu, 64bit: `apt install wine wine64`.
   - Mac: `brew install wine-stable`.
@@ -39,6 +40,8 @@ Follow the instructions you got from brew. This should do it:
 
   - Fedora, 32bit: `dnf install mingw32-gcc-c++`
   - Fedora, 64bit: `dnf install mingw64-gcc-c++`
+  - openSUSE, 32bit: `zypper install mingw32-cross-gcc-c++`
+  - openSUSE, 64bit: `zypper install mingw64-cross-gcc-c++`
   - Ubuntu, 32bit: `apt install g++-mingw-w64-i686`
   - Ubuntu, 64bit: `apt install g++-mingw-w64-x86-64`
   - Mac: `brew install mingw-w64`

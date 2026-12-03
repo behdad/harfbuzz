@@ -52,6 +52,8 @@
       <programlisting><command>sudo apt install</command> <package>gcc g++ libfreetype6-dev libglib2.0-dev libcairo2-dev</package></programlisting>
       On Fedora, RHEL, CentOS, or other Red-Hat&ndash;based systems, you would run:
       <programlisting><command>sudo yum install</command> <package>gcc gcc-c++ freetype-devel glib2-devel cairo-devel</package></programlisting>
+      On SLES and openSUSE, you would run:
+      <programlisting><command>sudo zypper install</command> <package>gcc gcc-c++ freetype2-devel glib2-devel cairo-devel</package></programlisting>
 
     </para>
     
@@ -87,6 +89,8 @@
       <programlisting><command>sudo apt-get install</command> <package>meson pkg-config gtk-doc-tools</package></programlisting>
       On Fedora, RHEL, CentOS, run:
       <programlisting><command>sudo yum install</command> <package>meson pkgconfig gtk-doc</package></programlisting>
+      On SLES and openSUSE, you would run:
+      <programlisting><command>sudo zypper install</command> <package>meson pkg-config gtk-doc</package></programlisting>
       
     </para>
     <para>

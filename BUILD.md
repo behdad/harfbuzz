@@ -24,6 +24,10 @@ whereas on Fedora, RHEL, CentOS, and other Red Hat based systems you would do:
 
     $ sudo dnf install meson pkgconfig help2man gtk-doc gcc gcc-c++ freetype-devel glib2-devel cairo-devel graphite2-devel libicu-devel libpng-devel zlib-devel chafa-devel glew-devel glfw-devel mesa-libGL-devel
 
+and on openSUSE:
+
+    $ sudo zypper install meson pkg-config ragel gtk-doc gcc gcc-c++ freetype2-devel glib2-devel cairo-devel
+
 and on ArchLinux and Manjaro:
 
     $ sudo pacman -Suy meson pkg-config help2man gcc freetype2 glib2 glib2-devel cairo graphite icu libpng zlib chafa glew glfw mesa

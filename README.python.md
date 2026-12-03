@@ -6,6 +6,12 @@ you can install that this way:
 sudo apt-get install libgirepository1.0-dev
 ```
 
+On openSUSE, use:
+
+```bash
+sudo zypper install gobject-introspection-devel
+```
+
 And then run `meson setup` and make sure that `Introspection` is reported
 enabled in output.
 
