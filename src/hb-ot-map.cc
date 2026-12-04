@@ -266,6 +266,11 @@ hb_ot_map_builder_t::compile (hb_ot_map_t                  &m,
   {
     const feature_info_t *info = &feature_infos[i];
 
+    /* Required lookups keep their stage even when the optional mask is disabled. */
+    for (unsigned table_index = 0; table_index < 2; table_index++)
+      if (required_feature_tag[table_index] == info->tag)
+        required_feature_stage[table_index] = info->stage[table_index];
+
     unsigned int bits_needed;
 
     if ((info->flags & F_GLOBAL) && info->max_value == 1)
@@ -282,9 +287,6 @@ hb_ot_map_builder_t::compile (hb_ot_map_t                  &m,
     unsigned int feature_index[2];
     for (unsigned int table_index = 0; table_index < 2; table_index++)
     {
-      if (required_feature_tag[table_index] == info->tag)
-	required_feature_stage[table_index] = info->stage[table_index];
-
       hb_codepoint_t *index;
       if (feature_indices[table_index].has (info->tag, &index))
       {
