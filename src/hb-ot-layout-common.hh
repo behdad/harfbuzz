@@ -2715,7 +2715,7 @@ struct hb_scalar_cache_t
 {
   private:
   static constexpr unsigned STATIC_LENGTH = 128;
-  static constexpr float INVALID = NAN;
+  static constexpr float INVALID = std::numeric_limits<float>::quiet_NaN ();
 
   public:
   hb_scalar_cache_t () {}
