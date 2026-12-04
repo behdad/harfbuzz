@@ -93,6 +93,7 @@ void hb_ot_map_builder_t::add_feature (hb_tag_t tag,
 				       unsigned int value)
 {
   if (unlikely (!tag)) return;
+  value = hb_min (value, HB_OT_MAP_MAX_VALUE);
   feature_info_t *info = feature_infos.push();
   info->tag = tag;
   info->seq = feature_infos.length;
@@ -272,8 +273,7 @@ hb_ot_map_builder_t::compile (hb_ot_map_t                  &m,
       /* Uses the global bit */
       bits_needed = 0;
     else
-      /* Limit bits per feature. */
-      bits_needed = hb_min (HB_OT_MAP_MAX_BITS, hb_bit_storage (info->max_value));
+      bits_needed = hb_bit_storage (info->max_value);
 
     if (!info->max_value || next_bit + bits_needed > global_bit_shift)
       continue; /* Feature disabled, or not enough bits. */

@@ -26,3 +26,9 @@
 # The last global salt value supersedes earlier ranges, including larger values.
 ../fonts/8f0b8947e8c9bc0c11ac95d91654bd1b769e494a.ttf;--features=salt[0:1]=2,salt=1,salt[2:3]=0;U+0061,U+0061,U+0061;[a.one=0+500|a.one=1+500|a=2+500]
 ../fonts/8f0b8947e8c9bc0c11ac95d91654bd1b769e494a.ttf;--features=salt[0:1]=1,salt=0,salt[2:3]=2;U+0061,U+0061,U+0061;[a=0+500|a=1+500|a.two=2+500]
+
+# Use the complete OpenType alternate index.
+../fonts/8f0b8947e8c9bc0c11ac95d91654bd1b769e494a.ttf;--features=salt=257;U+0061,U+0061;[a=0+500|a=1+500]
+../fonts/decb3f12c75796a115ff2e1f1c40010b1e881a85.ttf;--features=salt=257;U+0061,U+0061;[a.two=0+500|a.two=1+500]
+../fonts/decb3f12c75796a115ff2e1f1c40010b1e881a85.ttf;--features=salt[1:2]=257;U+0061,U+0061;[a=0+500|a.two=1+500]
+../fonts/decb3f12c75796a115ff2e1f1c40010b1e881a85.ttf;--features=salt[1:2]=65537;U+0061,U+0061;[a=0+500|a=1+500]

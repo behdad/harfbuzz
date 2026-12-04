@@ -32,8 +32,9 @@
 #include "hb-buffer.hh"
 
 
-#define HB_OT_MAP_MAX_BITS 8u
-#define HB_OT_MAP_MAX_VALUE ((1u << HB_OT_MAP_MAX_BITS) - 1u)
+#define HB_OT_MAP_RANDOM_VALUE 255u
+/* One past the largest possible AlternateSet. */
+#define HB_OT_MAP_MAX_VALUE 65536u
 
 struct hb_ot_shape_plan_t;
 

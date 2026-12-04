@@ -348,7 +348,7 @@ hb_ot_shape_collect_features (hb_ot_shape_planner_t *planner,
 #endif
 
   /* Random! */
-  map->enable_feature (HB_TAG ('r','a','n','d'), F_RANDOM, HB_OT_MAP_MAX_VALUE);
+  map->enable_feature (HB_TAG ('r','a','n','d'), F_RANDOM, HB_OT_MAP_RANDOM_VALUE);
 
   map->enable_feature (HB_TAG ('H','a','r','f')); /* Considered required. */
   map->enable_feature (HB_TAG ('H','A','R','F')); /* Considered discretionary. */
@@ -789,7 +789,7 @@ hb_ot_shape_setup_masks (const hb_ot_shape_context_t *c)
 	order = buffer->get_cluster_order ();
 	check_order = false;
       }
-      buffer->set_masks (feature.value << shift, mask, feature.start, feature.end, order);
+      buffer->set_masks (hb_min (feature.value, HB_OT_MAP_MAX_VALUE) << shift, mask, feature.start, feature.end, order);
     }
   }
 }
