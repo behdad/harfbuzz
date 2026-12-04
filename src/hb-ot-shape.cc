@@ -729,6 +729,9 @@ hb_ot_shape_setup_masks_fraction (const hb_ot_shape_context_t *c)
     post_mask = c->plan->numr_mask | c->plan->frac_mask;
   }
 
+  /* Two digit runs, the slash, and the concat boundary must fit in the
+   * buffer's 255-glyph flagging limit. */
+  constexpr unsigned MAX_FRACTION_DIGITS = 126;
   unsigned int count = buffer->len;
   hb_glyph_info_t *info = buffer->info;
   for (unsigned int i = 0; i < count; i++)
@@ -736,22 +739,21 @@ hb_ot_shape_setup_masks_fraction (const hb_ot_shape_context_t *c)
     if (info[i].codepoint == 0x2044u) /* FRACTION SLASH */
     {
       unsigned int start = i, end = i + 1;
-      while (start &&
+      while (start && i - start < MAX_FRACTION_DIGITS &&
 	     _hb_glyph_info_get_general_category (&info[start - 1]) ==
 	     HB_UNICODE_GENERAL_CATEGORY_DECIMAL_NUMBER)
 	start--;
-      while (end < count &&
+      while (end < count && end - (i + 1) < MAX_FRACTION_DIGITS &&
 	     _hb_glyph_info_get_general_category (&info[end]) ==
 	     HB_UNICODE_GENERAL_CATEGORY_DECIMAL_NUMBER)
 	end++;
+      /* Include the boundary after the run in input order. */
+      if (buffer->props.direction == c->target_direction)
+        buffer->unsafe_to_concat (start, end < count ? end + 1 : end);
+      else
+        buffer->unsafe_to_concat (start ? start - 1 : 0, end);
       if (start == i || end == i + 1)
-      {
-        if (start == i)
-	  buffer->unsafe_to_concat (start, start + 1);
-	if (end == i + 1)
-	  buffer->unsafe_to_concat (end - 1, end);
-	continue;
-      }
+        continue;
 
       buffer->unsafe_to_break (start, end);
 
