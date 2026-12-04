@@ -1324,7 +1324,10 @@ if (NOT SKIP_INSTALL_LIBRARIES AND NOT SKIP_INSTALL_ALL)
     COMPONENT runtime OPTIONAL
   )
   configure_file(harfbuzzConfig.cmake.in harfbuzzConfig.cmake @ONLY)
+  set(HB_SIZEOF_VOID_P ${CMAKE_SIZEOF_VOID_P})
+  configure_file(src/harfbuzz-config-version.cmake.in harfbuzzConfigVersion.cmake @ONLY)
   install(FILES "${CMAKE_CURRENT_BINARY_DIR}/harfbuzzConfig.cmake"
+                "${CMAKE_CURRENT_BINARY_DIR}/harfbuzzConfigVersion.cmake"
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/harfbuzz
   )
   install(EXPORT harfbuzzTargets
