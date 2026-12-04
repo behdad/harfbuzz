@@ -330,7 +330,6 @@ hb_ot_map_builder_t::compile (hb_ot_map_t                  &m,
       m.global_mask |= (info->default_value << map->shift) & map->mask;
     }
     map->_1_mask = (1u << map->shift) & map->mask;
-    map->needs_fallback = !found;
     map->is_global = !!(info->flags & F_GLOBAL);
   }
   //feature_infos.shrink (0); /* Done with these */

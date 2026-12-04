@@ -95,12 +95,22 @@ hb_ot_shape_planner_t::hb_ot_shape_planner_t (hb_face_t                     *fac
 
 void
 hb_ot_shape_planner_t::compile (hb_ot_shape_plan_t           &plan,
-				const hb_ot_shape_plan_key_t &key)
+				const hb_shape_plan_key_t    &key)
 {
   plan.props = props;
   plan.last_language.set_relaxed (props.language);
   plan.shaper = shaper;
-  map.compile (plan.map, key);
+  map.compile (plan.map, key.ot);
+
+  /* Automatic per-glyph masks must respect explicit global feature values. */
+  plan.user_global_mask = 0;
+  for (unsigned i = 0; i < key.num_user_features; i++)
+  {
+    const auto &feature = key.user_features[i];
+    if (feature.start == HB_FEATURE_GLOBAL_START && feature.end == HB_FEATURE_GLOBAL_END)
+      plan.user_global_mask |= plan.map.get_mask (feature.tag);
+  }
+
 #ifndef HB_NO_AAT_SHAPE
   if (apply_morx)
     aat_map.compile (plan.aat_map);
@@ -110,7 +120,11 @@ hb_ot_shape_planner_t::compile (hb_ot_shape_plan_t           &plan,
   plan.frac_mask = plan.map.get_1_mask (HB_TAG ('f','r','a','c'));
   plan.numr_mask = plan.map.get_1_mask (HB_TAG ('n','u','m','r'));
   plan.dnom_mask = plan.map.get_1_mask (HB_TAG ('d','n','o','m'));
-  plan.has_frac = plan.frac_mask || (plan.numr_mask && plan.dnom_mask);
+  bool has_frac = plan.frac_mask || (plan.numr_mask && plan.dnom_mask);
+  plan.frac_mask &= ~plan.user_global_mask;
+  plan.numr_mask &= ~plan.user_global_mask;
+  plan.dnom_mask &= ~plan.user_global_mask;
+  plan.has_frac = has_frac && (plan.frac_mask || plan.numr_mask || plan.dnom_mask);
 #endif
 
   plan.rtlm_mask = plan.map.get_1_mask (HB_TAG ('r','t','l','m'));
@@ -230,7 +244,7 @@ hb_ot_shape_plan_t::init0 (hb_face_t                     *face,
 				key->user_features,
 				key->num_user_features);
 
-  planner.compile (*this, key->ot);
+  planner.compile (*this, *key);
 
   if (shaper->data_create)
   {

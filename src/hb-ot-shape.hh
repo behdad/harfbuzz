@@ -116,6 +116,7 @@ struct hb_ot_shape_plan_t
   hb_ot_map_t map;
   hb_aat_map_t aat_map;
   const void *data;
+  hb_mask_t user_global_mask;
 #ifndef HB_NO_OT_SHAPE_FRACTIONS
   hb_mask_t frac_mask, numr_mask, dnom_mask;
 #else
@@ -207,7 +208,7 @@ struct hb_ot_shape_planner_t
 				     const hb_ot_shape_langsys_t   &langsys);
 
   HB_INTERNAL void compile (hb_ot_shape_plan_t           &plan,
-			    const hb_ot_shape_plan_key_t &key);
+			    const hb_shape_plan_key_t    &key);
 };
 
 
