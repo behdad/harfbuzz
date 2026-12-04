@@ -134,6 +134,7 @@ hb_ot_map_builder_t::add_lookups (hb_ot_map_t  &m,
 
   table_lookup_count = hb_ot_layout_table_get_lookup_count (face, table_tags[table_index]);
 
+  unsigned int random_shift = random ? hb_ctz (mask) : 0xFF;
   hb_set_t varied_lookups;
   if (key.get_lookup_variations (face, table_index, feature_index, &varied_lookups))
   {
@@ -151,7 +152,7 @@ hb_ot_map_builder_t::add_lookups (hb_ot_map_t  &m,
       lookup->index = lookup_index;
       lookup->auto_zwnj = auto_zwnj;
       lookup->auto_zwj = auto_zwj;
-      lookup->random = random;
+      lookup->random_shift = random_shift;
       lookup->per_syllable = per_syllable;
       lookup->feature_tag = feature_tag;
     }
@@ -174,7 +175,7 @@ hb_ot_map_builder_t::add_lookups (hb_ot_map_t  &m,
     lookup->index = lookup_index;
     lookup->auto_zwnj = auto_zwnj;
     lookup->auto_zwj = auto_zwj;
-    lookup->random = random;
+    lookup->random_shift = random_shift;
     lookup->per_syllable = per_syllable;
     lookup->feature_tag = feature_tag;
   }
@@ -326,12 +327,12 @@ hb_ot_map_builder_t::compile (hb_ot_map_t                  &m,
       map->mask = global_bit_mask;
     } else {
       map->shift = next_bit;
+      m.feature_mask_starts |= 1u << next_bit;
       map->mask = (1u << (next_bit + bits_needed)) - (1u << next_bit);
       next_bit += bits_needed;
       m.global_mask |= (info->default_value << map->shift) & map->mask;
     }
     map->_1_mask = (1u << map->shift) & map->mask;
-    m.feature_mask_starts |= map->_1_mask;
     map->needs_fallback = !found;
     map->is_global = !!(info->flags & F_GLOBAL);
   }
@@ -384,6 +385,8 @@ hb_ot_map_builder_t::compile (hb_ot_map_t                  &m,
 	  else
 	  {
 	    lookups.arrayZ[j].mask |= lookups.arrayZ[i].mask;
+	    if (lookups.arrayZ[i].random_shift < lookups.arrayZ[j].random_shift)
+	      lookups.arrayZ[j].random_shift = lookups.arrayZ[i].random_shift;
 	    lookups.arrayZ[j].auto_zwnj &= lookups.arrayZ[i].auto_zwnj;
 	    lookups.arrayZ[j].auto_zwj &= lookups.arrayZ[i].auto_zwj;
 	  }

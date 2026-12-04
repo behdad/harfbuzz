@@ -69,7 +69,7 @@ struct AlternateSet
     unsigned int alt_index = value >> shift;
 
     /* If alt_index is MAX_VALUE, randomize feature if it is the rand feature. */
-    if (alt_index == HB_OT_MAP_MAX_VALUE && c->random)
+    if (alt_index == HB_OT_MAP_MAX_VALUE && shift == c->random_shift)
     {
       /* Maybe we can do better than unsafe-to-break all; but since we are
        * changing random state, it would be hard to track that.  Good 'nough. */
