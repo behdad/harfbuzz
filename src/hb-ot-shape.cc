@@ -130,6 +130,15 @@ hb_ot_shape_planner_t::compile (hb_ot_shape_plan_t           &plan,
 #endif
 
   bool has_gpos_kern = plan.map.get_feature_index (1, kern_tag) != HB_OT_LAYOUT_NO_FEATURE_INDEX;
+  if (!has_gpos_kern)
+  {
+    hb_tag_t required_tag;
+    has_gpos_kern = hb_ot_layout_language_get_required_feature (face, HB_OT_TAG_GPOS,
+								map.langsys.script_index[1],
+								map.langsys.language_index[1],
+								nullptr, &required_tag) &&
+		    required_tag == kern_tag;
+  }
   bool disable_gpos = plan.shaper->gpos_tag &&
 		      plan.shaper->gpos_tag != plan.map.chosen_script[1];
 
