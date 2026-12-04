@@ -280,7 +280,7 @@ data_create_arabic (const hb_ot_shape_plan_t *plan)
 
   arabic_plan->has_stch = !!plan->map.get_1_mask (HB_TAG ('s','t','c','h'));
   for (unsigned int i = 0; i < ARABIC_NUM_FEATURES; i++)
-    arabic_plan->mask_array[i] = plan->map.get_1_mask (arabic_features[i]);
+    arabic_plan->mask_array[i] = plan->map.get_1_mask (arabic_features[i]) & ~plan->user_global_mask;
 
   return arabic_plan;
 }
