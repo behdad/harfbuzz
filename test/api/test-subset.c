@@ -1606,6 +1606,74 @@ test_subset_axis_range_from_string (void)
   g_assert_false (hb_subset_axis_range_from_string ("abc", -1, &min, &max, &def));
 }
 
+static void
+test_subset_fvar_axis_max_narrowing (void)
+{
+  /* The largest F16DOT16 value is 32767.99998, which rounds up to 32768.0 as
+   * a float, so an axis maximum of 0x7FFFFFFF comes back out of the range the
+   * field can hold.  Restricting the minimum while keeping that maximum makes
+   * the fvar subsetter write it back, and without a clamp that is an
+   * out-of-range float-to-int conversion: undefined behavior, which the CI
+   * UBSan job traps, and INT_MIN on x86, which leaves the subset font with an
+   * axis maximum of -32768 below its minimum. */
+  static const char maxp_data[] = {0x00, 0x00, 0x50, 0x00, 0x00, 0x02};
+  static const char head_data[54] = {
+    0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x5F, 0x0F, 0x3C, (char) 0xF5, 0x00, 0x00, 0x03, (char) 0xE8,
+  };
+  static const char glyf_data[16] = {0};
+  static const char loca_data[6] = {0};
+  static const char fvar_data[] = {
+    0x00, 0x01, 0x00, 0x00,				/* version 1.0 */
+    0x00, 0x10,						/* axesArrayOffset */
+    0x00, 0x02,						/* reserved */
+    0x00, 0x01,						/* axisCount */
+    0x00, 0x14,						/* axisSize */
+    0x00, 0x00,						/* instanceCount */
+    0x00, 0x08,						/* instanceSize */
+    'w', 'g', 'h', 't',
+    0x00, 0x00, 0x00, 0x00,				/* min 0 */
+    0x00, 0x00, 0x00, 0x00,				/* default 0 */
+    0x7F, (char) 0xFF, (char) 0xFF, (char) 0xFF,	/* max 32767.99998 */
+    0x00, 0x00,						/* flags */
+    0x01, 0x00,						/* axisNameID */
+  };
+
+  hb_face_t *builder = hb_face_builder_create ();
+  HB_FACE_ADD_TABLE (builder, "maxp", maxp_data);
+  HB_FACE_ADD_TABLE (builder, "head", head_data);
+  HB_FACE_ADD_TABLE (builder, "glyf", glyf_data);
+  HB_FACE_ADD_TABLE (builder, "loca", loca_data);
+  HB_FACE_ADD_TABLE (builder, "fvar", fvar_data);
+  hb_blob_t *blob = hb_face_reference_blob (builder);
+  hb_face_t *source = hb_face_create (blob, 0);
+  hb_blob_destroy (blob);
+  hb_face_destroy (builder);
+
+  hb_ot_var_axis_info_t axis;
+  g_assert_true (hb_ot_var_find_axis_info (source, HB_TAG ('w','g','h','t'), &axis));
+  g_assert_cmpfloat (axis.max_value, ==, 32768.f);
+
+  hb_subset_input_t *input = hb_subset_input_create_or_fail ();
+  hb_set_add (hb_subset_input_glyph_set (input), 1);
+  g_assert_true (hb_subset_input_set_axis_range (input, source,
+						 HB_TAG ('w','g','h','t'),
+						 16384.f, NAN, NAN));
+
+  hb_face_t *subset = hb_subset_or_fail (source, input);
+  g_assert_nonnull (subset);
+
+  hb_ot_var_axis_info_t subset_axis;
+  g_assert_true (hb_ot_var_find_axis_info (subset, HB_TAG ('w','g','h','t'),
+					   &subset_axis));
+  g_assert_cmpfloat (subset_axis.min_value, ==, 16384.f);
+  g_assert_cmpfloat (subset_axis.max_value, ==, 32768.f);
+
+  hb_face_destroy (subset);
+  hb_subset_input_destroy (input);
+  hb_face_destroy (source);
+}
+
 #ifdef HB_EXPERIMENTAL_API
 const uint8_t CFF2[226] = {
   // From https://learn.microsoft.com/en-us/typography/opentype/spec/cff2
@@ -2070,6 +2138,7 @@ main (int argc, char **argv)
   hb_test_add (test_subset_create_for_tables_face_MAXP);
 #endif
   hb_test_add (test_subset_axis_range_from_string);
+  hb_test_add (test_subset_fvar_axis_max_narrowing);
 
   #ifdef HB_EXPERIMENTAL_API
   hb_test_add (test_subset_input_to_string);

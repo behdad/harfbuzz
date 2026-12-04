@@ -255,7 +255,8 @@ struct HBFixed : Type
   typename Type::type to_int () const { return Type::v; }
   void set_int (typename Type::type i ) { Type::v = i; }
   float to_float (float offset = 0) const  { return ((int32_t) Type::v + offset) * mult; }
-  void set_float (float f) { Type::v = roundf (f / mult); }
+  /* Saturate: font-derived values can exceed what the field holds. */
+  void set_float (float f) { Type::v = hb_clamp_to<typename Type::type> (roundf (f / mult)); }
   public:
   DEFINE_SIZE_STATIC (Type::static_size);
 };
