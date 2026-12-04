@@ -7,3 +7,6 @@
 ../fonts/e8ab562f44ca0ab7cb4fd758c0dceaae33fc6869.ttf;--no-positions;U+11D46,U+25FD,U+11D31;[.notdef=0|MatraAaRepha.MGondi=0]
 ../fonts/e8ab562f44ca0ab7cb4fd758c0dceaae33fc6869.ttf;--no-positions;U+11D46,U+25FE,U+11D31;[.notdef=0|MatraAaRepha.MGondi=0]
 ../fonts/e8ab562f44ca0ab7cb4fd758c0dceaae33fc6869.ttf;--no-positions;U+11D46,U+25CC,U+11D31;[uni25CC=0|MatraAaRepha.MGondi=0]
+
+# A global init and a multivalued salt must leave liga enabled.
+../fonts/cd6d3acbc05646cc3057170cc388df04c7567e05.ttf;--features=init=1,salt=2;U+1B13;[a.one=0+500]
