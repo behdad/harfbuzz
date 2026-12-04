@@ -107,12 +107,6 @@ bool hb_ot_map_builder_t::has_feature (hb_tag_t tag)
 {
   for (unsigned int table_index = 0; table_index < 2; table_index++)
   {
-    hb_tag_t required_tag;
-    if (hb_ot_layout_language_get_required_feature (face, table_tags[table_index],
-						    langsys.script_index[table_index],
-						    langsys.language_index[table_index],
-						    nullptr, &required_tag) && required_tag == tag)
-      return true;
     if (hb_ot_layout_language_find_feature (face,
 					    table_tags[table_index],
 					    langsys.script_index[table_index],

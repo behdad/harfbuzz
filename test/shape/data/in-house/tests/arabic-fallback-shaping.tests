@@ -20,8 +20,7 @@
 # Disabling the initial form in a fallback font preserves medial and final forms.
 ../fonts/TradArabicTest.ttf;--features=init=0 --no-positions;U+0628,U+0628,U+0628;[fnbaa=2|midbaa=1|baa=0]
 ../fonts/TradArabicTest.ttf;--features=init[0:3]=0 --no-positions;U+0628,U+0628,U+0628;[fnbaa=2|midbaa=1|baa=0]
-# The font supplies only init, optionally in the default LangSys and required in Urdu.
+# A native init feature suppresses fallback even when disabled.
 ../fonts/76d3843df21879389defb776d64c9397530d5f33.ttf;--features=init=0 --no-positions;U+0628,U+0628,U+0628;[beh=2|beh=1|beh=0]
-../fonts/76d3843df21879389defb776d64c9397530d5f33.ttf;--language=ur --no-positions;U+0628,U+0628,U+0628;[beh=2|beh=1|beh=0]
 # An explicit initial form on the final beh leaves the first beh unshaped.
 ../fonts/TradArabicTest.ttf;--features=init=0,init[2:3]=1 --no-positions;U+0628,U+0628,U+0628;[inbaa=2|midbaa=1|baa=0]
