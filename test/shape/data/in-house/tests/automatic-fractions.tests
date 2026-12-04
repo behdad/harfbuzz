@@ -5,3 +5,6 @@
 ../fonts/15dfc433a135a658b9f4b1a861b5cdd9658ccbb9.ttf;--direction=l;U+0661,U+0662,U+0663,U+2044;[uni0661=0+1200|uni0662=1+1200|uni0663=2+1200|fraction=3+252]
 ../fonts/15dfc433a135a658b9f4b1a861b5cdd9658ccbb9.ttf;;U+2044,U+0034,U+0035,U+0036;[fraction=0+252|four=1+1090|five=2+1090|six=3+1090]
 ../fonts/15dfc433a135a658b9f4b1a861b5cdd9658ccbb9.ttf;--direction=l;U+2044,U+0664,U+0665,U+0666;[fraction=0+252|uni0664=1+1200|uni0665=2+1200|uni0666=3+1200]
+
+# The separator between fractions affects which digits join the fraction.
+../fonts/15dfc433a135a658b9f4b1a861b5cdd9658ccbb9.ttf;--no-positions;U+0031,U+2044,U+0032,U+0020,U+0031,U+2044,U+0032;[one.numr=0|fraction=1|two.small=2|space=3|one.numr=4|fraction=5|two.small=6]
