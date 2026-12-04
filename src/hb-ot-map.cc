@@ -107,6 +107,12 @@ bool hb_ot_map_builder_t::has_feature (hb_tag_t tag)
 {
   for (unsigned int table_index = 0; table_index < 2; table_index++)
   {
+    hb_tag_t required_tag;
+    if (hb_ot_layout_language_get_required_feature (face, table_tags[table_index],
+						    langsys.script_index[table_index],
+						    langsys.language_index[table_index],
+						    nullptr, &required_tag) && required_tag == tag)
+      return true;
     if (hb_ot_layout_language_find_feature (face,
 					    table_tags[table_index],
 					    langsys.script_index[table_index],
@@ -330,7 +336,6 @@ hb_ot_map_builder_t::compile (hb_ot_map_t                  &m,
       m.global_mask |= (info->default_value << map->shift) & map->mask;
     }
     map->_1_mask = (1u << map->shift) & map->mask;
-    map->needs_fallback = !found;
     map->is_global = !!(info->flags & F_GLOBAL);
   }
   //feature_infos.shrink (0); /* Done with these */
