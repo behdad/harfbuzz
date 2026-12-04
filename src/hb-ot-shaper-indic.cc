@@ -277,6 +277,8 @@ collect_features_indic (hb_ot_shape_planner_t *plan)
 static void
 override_features_indic (hb_ot_shape_planner_t *plan)
 {
+  /* ZWNJ must be able to clear half without clearing other features. */
+  plan->map.add_feature (HB_TAG('h','a','l','f'), F_NONE, 0);
   plan->map.disable_feature (HB_TAG('l','i','g','a'));
   plan->map.add_gsub_pause (hb_syllabic_clear_var); // Don't need syllables anymore, use stop to free buffer var
 }
