@@ -2,3 +2,10 @@
 ../fonts/3113f846b81ea15c02e05a1c14fa65f9fd342143.otf;--features=test --no-glyph-names --no-positions --no-clusters --show-flags --unsafe-to-concat;U+0042,U+0041,U+0058,U+0042;[66|65#2|88#2|66]
 ../fonts/c70495f304286cb87964400d03752ae5bc5622b9.ttf;--features=ctxt --no-glyph-names --no-positions --no-clusters --show-flags --unsafe-to-concat;U+0041;[1#2]
 ../fonts/c70495f304286cb87964400d03752ae5bc5622b9.ttf;--features=chne --no-glyph-names --no-positions --no-clusters --show-flags --unsafe-to-concat;U+0041;[1#2]
+
+# The separator between fractions affects which digits join the fraction.
+../fonts/15dfc433a135a658b9f4b1a861b5cdd9658ccbb9.ttf;--no-positions;U+0031,U+2044,U+0032,U+0020,U+0031,U+2044,U+0032;[one.numr=0|fraction=1|two.small=2|space=3|one.numr=4|fraction=5|two.small=6]
+
+# Flag the boundary following the fraction in input order in either direction.
+../fonts/15dfc433a135a658b9f4b1a861b5cdd9658ccbb9.ttf;--direction=ltr --script=latn --show-flags --unsafe-to-concat --no-positions;U+0078,U+0079,U+0031,U+2044,U+0032,U+007A,U+0077;[.notdef=0|.notdef=1|one.numr=2#2|fraction=3#3|two.small=4#3|.notdef=5#2|.notdef=6]
+../fonts/15dfc433a135a658b9f4b1a861b5cdd9658ccbb9.ttf;--direction=rtl --script=latn --show-flags --unsafe-to-concat --no-positions;U+0078,U+0079,U+0031,U+2044,U+0032,U+007A,U+0077;[.notdef=6|.notdef=5#2|two.numr=4#3|fraction=3#3|one.small=2#2|.notdef=1|.notdef=0]

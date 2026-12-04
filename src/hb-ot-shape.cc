@@ -721,8 +721,11 @@ hb_ot_shape_setup_masks_fraction (const hb_ot_shape_context_t *c)
 	     _hb_glyph_info_get_general_category (&info[end]) ==
 	     HB_UNICODE_GENERAL_CATEGORY_DECIMAL_NUMBER)
 	end++;
-      /* A change on either side can extend the digit run or complete it. */
-      buffer->unsafe_to_concat (start, hb_min (end + 1, count));
+      /* Include the boundary after the run in input order. */
+      if (buffer->props.direction == c->target_direction)
+        buffer->unsafe_to_concat (start, end < count ? end + 1 : end);
+      else
+        buffer->unsafe_to_concat (start ? start - 1 : 0, end);
       if (start == i || end == i + 1)
         continue;
 
