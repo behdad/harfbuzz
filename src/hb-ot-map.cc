@@ -93,7 +93,7 @@ void hb_ot_map_builder_t::add_feature (hb_tag_t tag,
 				       unsigned int value)
 {
   if (unlikely (!tag)) return;
-  value = hb_min (value, HB_OT_MAP_MAX_VALUE);
+  value = hb_min (value, HB_OT_MAP_OUT_OF_RANGE);
   feature_info_t *info = feature_infos.push();
   info->tag = tag;
   info->seq = feature_infos.length;

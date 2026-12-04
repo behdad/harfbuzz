@@ -32,9 +32,9 @@
 #include "hb-buffer.hh"
 
 
-#define HB_OT_MAP_RANDOM_VALUE 255u
+#define HB_OT_MAP_MAX_VALUE 255u /* The rand sentinel. */
 /* One past the largest possible AlternateSet. */
-#define HB_OT_MAP_MAX_VALUE 65536u
+#define HB_OT_MAP_OUT_OF_RANGE 65536u
 
 struct hb_ot_shape_plan_t;
 
