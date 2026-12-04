@@ -198,6 +198,7 @@ hb_ot_map_builder_t::compile (hb_ot_map_t                  &m,
   unsigned int global_bit_mask = 1u << global_bit_shift;
 
   m.global_mask = global_bit_mask;
+  m.feature_mask_starts = global_bit_mask;
 
   unsigned int required_feature_index[2];
   hb_tag_t required_feature_tag[2];
@@ -330,6 +331,7 @@ hb_ot_map_builder_t::compile (hb_ot_map_t                  &m,
       m.global_mask |= (info->default_value << map->shift) & map->mask;
     }
     map->_1_mask = (1u << map->shift) & map->mask;
+    m.feature_mask_starts |= map->_1_mask;
     map->needs_fallback = !found;
     map->is_global = !!(info->flags & F_GLOBAL);
   }

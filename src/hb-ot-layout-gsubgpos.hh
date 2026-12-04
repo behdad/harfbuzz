@@ -1361,6 +1361,7 @@ struct hb_ot_apply_context_t :
 
   hb_direction_t direction;
   hb_mask_t lookup_mask = 1;
+  hb_mask_t feature_mask_starts = 0;
   unsigned int lookup_index = (unsigned) -1;
   unsigned int lookup_props = 0;
   unsigned int nesting_level_left = HB_MAX_NESTING_LEVEL;
