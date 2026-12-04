@@ -3,3 +3,5 @@
 ../fonts/600387433d01cd5799e421dad6510a54c862f56b.ttf;;U+1100,U+1100;[jamoL=0+600|jamoL=1+600]
 ../fonts/600387433d01cd5799e421dad6510a54c862f56b.ttf;;U+B098,U+B098;[na_na.liga=0+600]
 ../fonts/600387433d01cd5799e421dad6510a54c862f56b.ttf;--features=calt=0;U+AC00,U+003D,U+003E;[ga=0+600|equal=1+600|greater=2+600]
+# The superseded range must leave the shaper's calt mask for jamo intact.
+../fonts/600387433d01cd5799e421dad6510a54c862f56b.ttf;--features=calt[0:2]=1,calt=1,calt[2:4]=0;U+1100,U+1100,U+003D,U+003E;[jamoL=0+600|jamoL=1+600|equal=2+600|greater=3+600]

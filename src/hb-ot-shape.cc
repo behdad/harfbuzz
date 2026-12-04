@@ -748,26 +748,42 @@ hb_ot_shape_setup_masks (const hb_ot_shape_context_t *c)
   if (c->plan->shaper->setup_masks)
     c->plan->shaper->setup_masks (c->plan, buffer, c->font);
 
+  auto is_global_request = [] (const hb_feature_t &feature)
+  { return feature.start == HB_FEATURE_GLOBAL_START && feature.end == HB_FEATURE_GLOBAL_END; };
+  auto features = hb_array (c->user_features, c->num_user_features);
+  while (features && is_global_request (*features))
+    ++features;
+  if (!features) return;
+
+  /* Global values are already in the default mask. For each private mask,
+   * only ranges after its last global request can change that default. */
+  unsigned int last_global[sizeof (hb_mask_t) * 8] = {};
+  for (unsigned int i = 1; i < features.length; i++)
+    if (is_global_request (features[i]))
+    {
+      unsigned int shift;
+      if (map->get_mask (features[i].tag, &shift))
+        last_global[shift] = i;
+    }
+
   /* Only pay for a cluster-order scan when it can save repeated buffer scans. */
   bool check_order = c->num_user_features >= 4 && buffer->len >= 64;
   auto order = hb_buffer_t::cluster_order_t::UNSORTED;
-  for (unsigned int i = 0; i < c->num_user_features; i++)
+  for (unsigned int i = 0; i < features.length; i++)
   {
-    const hb_feature_t *feature = &c->user_features[i];
-    if (!(feature->start == HB_FEATURE_GLOBAL_START && feature->end == HB_FEATURE_GLOBAL_END)) {
-      unsigned int shift;
-      bool is_global;
-      hb_mask_t mask = map->get_mask (feature->tag, &shift, &is_global);
-      /* A later global request supersedes earlier ranges for this tag. */
-      if (!is_global && mask)
+    const hb_feature_t &feature = features[i];
+    if (is_global_request (feature)) continue;
+    unsigned int shift;
+    bool is_global;
+    hb_mask_t mask = map->get_mask (feature.tag, &shift, &is_global);
+    if (!is_global && mask && i >= last_global[shift])
+    {
+      if (check_order)
       {
-	if (check_order)
-	{
-	  order = buffer->get_cluster_order ();
-	  check_order = false;
-	}
-	buffer->set_masks (feature->value << shift, mask, feature->start, feature->end, order);
+	order = buffer->get_cluster_order ();
+	check_order = false;
       }
+      buffer->set_masks (feature.value << shift, mask, feature.start, feature.end, order);
     }
   }
 }

@@ -22,3 +22,7 @@
 ../fonts/3f3c4796063cb004183868fbf9cd25ab8bc259f6.ttf;--features=ss01,ss02,ss03 --font-size=2000 --no-glyph-names;U+4E00;[7=0+1120]
 ../fonts/3f3c4796063cb004183868fbf9cd25ab8bc259f6.ttf;--features=ss01=0,ss02=0,ss03=0 --font-size=2000 --no-glyph-names;U+4E00;[1=0+1000]
 ../fonts/3f3c4796063cb004183868fbf9cd25ab8bc259f6.ttf;--features=ss01[1:] --font-size=2000 --no-glyph-names;U+4E00,U+4E00;[1=0+1000|2=1+1020]
+
+# The last global salt value supersedes earlier ranges, including larger values.
+../fonts/8f0b8947e8c9bc0c11ac95d91654bd1b769e494a.ttf;--features=salt[0:1]=2,salt=1,salt[2:3]=0;U+0061,U+0061,U+0061;[a.one=0+500|a.one=1+500|a=2+500]
+../fonts/8f0b8947e8c9bc0c11ac95d91654bd1b769e494a.ttf;--features=salt[0:1]=1,salt=0,salt[2:3]=2;U+0061,U+0061,U+0061;[a=0+500|a=1+500|a.two=2+500]
