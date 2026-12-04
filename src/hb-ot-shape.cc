@@ -114,7 +114,13 @@ hb_ot_shape_planner_t::compile (hb_ot_shape_plan_t           &plan,
 #endif
 
   plan.rtlm_mask = plan.map.get_1_mask (HB_TAG ('r','t','l','m'));
-  plan.has_vert = !!plan.map.get_1_mask (HB_TAG ('v','e','r','t'));
+  /* The Unicode vertical fallback depends on whether the font has 'vert'
+   * anywhere in its feature lists, even when the user disables it. */
+  hb_tag_t vert_tag = HB_TAG ('v','e','r','t');
+  plan.has_vert = HB_DIRECTION_IS_VERTICAL (props.direction) &&
+                  (plan.map.get_1_mask (vert_tag) ||
+                   hb_ot_layout_table_find_feature (face, HB_OT_TAG_GSUB, vert_tag, nullptr) ||
+                   hb_ot_layout_table_find_feature (face, HB_OT_TAG_GPOS, vert_tag, nullptr));
 
   hb_tag_t kern_tag = HB_DIRECTION_IS_HORIZONTAL (props.direction) ?
 		      HB_TAG ('k','e','r','n') : HB_TAG ('v','k','r','n');
