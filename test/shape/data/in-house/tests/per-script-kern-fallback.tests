@@ -20,3 +20,6 @@
 ../fonts/8a312e38b9b90183ef154a0c2ab92a9def6cb82f.ttf;;U+002E,U+002E;[period=0+600|period=1+100]
 ../fonts/8a312e38b9b90183ef154a0c2ab92a9def6cb82f.ttf;--script=Deva;U+002E,U+002E;[period=0+600|period=1+100]
 ../fonts/8a312e38b9b90183ef154a0c2ab92a9def6cb82f.ttf;--script=Latn;U+002E,U+002E;[period=0+600|period=1+100]
+
+# A required GPOS kern supersedes legacy kern.
+../fonts/b42e40c6bc3566a90edd9d05a9bf8ed2b23040fb.ttf;--script=Latn;U+002E,U+002E;[period=0+600|period=1+100]
