@@ -334,6 +334,12 @@ horizontal_features[] =
   {HB_TAG('r','c','l','t'), F_GLOBAL},
 };
 
+static inline unsigned int
+hb_ot_shape_feature_value (const hb_feature_t &feature)
+{
+  return feature.value <= HB_OT_MAP_MAX_VALUE ? feature.value : 0;
+}
+
 static void
 hb_ot_shape_collect_features (hb_ot_shape_planner_t *planner,
 			      const hb_feature_t    *user_features,
@@ -415,7 +421,7 @@ hb_ot_shape_collect_features (hb_ot_shape_planner_t *planner,
     map->add_feature (feature->tag,
 		      (feature->start == HB_FEATURE_GLOBAL_START &&
 		       feature->end == HB_FEATURE_GLOBAL_END) ?  F_GLOBAL : F_NONE,
-		      feature->value);
+		      hb_ot_shape_feature_value (*feature));
   }
 
   if (planner->shaper->override_features)
@@ -814,7 +820,7 @@ hb_ot_shape_setup_masks (const hb_ot_shape_context_t *c)
 	order = buffer->get_cluster_order ();
 	check_order = false;
       }
-      buffer->set_masks (feature.value << shift, mask, feature.start, feature.end, order);
+      buffer->set_masks (hb_ot_shape_feature_value (feature) << shift, mask, feature.start, feature.end, order);
     }
   }
 }

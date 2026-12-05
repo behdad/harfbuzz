@@ -26,3 +26,8 @@
 # The last global salt value supersedes earlier ranges, including larger values.
 ../fonts/8f0b8947e8c9bc0c11ac95d91654bd1b769e494a.ttf;--features=salt[0:1]=2,salt=1,salt[2:3]=0;U+0061,U+0061,U+0061;[a.one=0+500|a.one=1+500|a=2+500]
 ../fonts/8f0b8947e8c9bc0c11ac95d91654bd1b769e494a.ttf;--features=salt[0:1]=1,salt=0,salt[2:3]=2;U+0061,U+0061,U+0061;[a=0+500|a=1+500|a.two=2+500]
+
+# An unsupported feature value must not wrap to a supported alternate index.
+../fonts/8f0b8947e8c9bc0c11ac95d91654bd1b769e494a.ttf;--features=salt=257;U+0061;[a=0+500]
+../fonts/8f0b8947e8c9bc0c11ac95d91654bd1b769e494a.ttf;--features=salt=2,salt[1:2]=257;U+0061,U+0061,U+0061;[a.two=0+500|a=1+500|a.two=2+500]
+../fonts/8f0b8947e8c9bc0c11ac95d91654bd1b769e494a.ttf;--features=salt[0:1]=1,salt=257,salt[2:3]=2;U+0061,U+0061,U+0061;[a=0+500|a=1+500|a.two=2+500]
