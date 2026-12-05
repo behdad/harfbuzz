@@ -16,3 +16,11 @@
 ../fonts/TradArabicTest.ttf;;U+062E,U+0627,U+0646,U+0647,U+0654;[.notdef=3@49,1064+0|fnha=3+776|innoon=2+389|fnalef=1+468|inkhaa=0+1341]
 ../fonts/arabic-fallback-missing-component.ttf;;U+0644,U+0645,U+0644,U+0647;[heh.fina=3+600|lam.medi=2+600|meem.medi=1+600|lam.init=0+600]
 ../fonts/arabic-fallback-missing-component.ttf;;U+0644,U+0644,U+0647;[lellah=0+600]
+
+# Disabling the initial form in a fallback font preserves medial and final forms.
+../fonts/TradArabicTest.ttf;--features=init=0 --no-positions;U+0628,U+0628,U+0628;[fnbaa=2|midbaa=1|baa=0]
+../fonts/TradArabicTest.ttf;--features=init[0:3]=0 --no-positions;U+0628,U+0628,U+0628;[fnbaa=2|midbaa=1|baa=0]
+# A native init feature suppresses fallback even when disabled.
+../fonts/76d3843df21879389defb776d64c9397530d5f33.ttf;--features=init=0 --no-positions;U+0628,U+0628,U+0628;[beh=2|beh=1|beh=0]
+# An explicit initial form on the final beh leaves the first beh unshaped.
+../fonts/TradArabicTest.ttf;--features=init=0,init[2:3]=1 --no-positions;U+0628,U+0628,U+0628;[inbaa=2|midbaa=1|baa=0]

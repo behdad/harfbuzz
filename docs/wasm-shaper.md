@@ -1,18 +1,20 @@
-# The web assembly shaper
+# The WebAssembly shaper
 
-If the standard OpenType shaping engine doesn't give you enough flexibility, Harfbuzz allows you to write your own shaping engine in WebAssembly and embed it into your font! Any font which contains a `Wasm` table will be passed to the WebAssembly shaper. The table has to hold a WebAssembly module in the binary format; a module that the runtime's `wamrc` has compiled ahead of time is native code, and Harfbuzz does not take one from a font.
+HarfBuzz is a *shaping engine*. It turns a run of Unicode text into positioned glyphs. It selects a *shaper* (a backend such as `ot`, `graphite2`, or `wasm`) to do that work. A *shaping program* is the algorithm a shaper runs. For example, the OpenType shaper has built-in programs for Indic shaping and for scripts covered by the Universal Shaping Engine (USE).
 
-## What you can and can't do: the WASM shaper's role in shaping
+With the WebAssembly (WASM) shaper, the font supplies the shaping program in its `Wasm` table. When this shaper is enabled and selected, HarfBuzz loads the binary WebAssembly module from the table and calls its `shape` function. The table must contain WebAssembly bytecode. Ahead-of-time native code produced by the runtime's `wamrc` compiler is unsupported.
 
-The Harfbuzz shaping engine, unlike its counterparts CoreText and DirectWrite, is only responsible for a small part of the text rendering process. Specifically, Harfbuzz is purely responsible for *shaping*; although Harfbuzz does have APIs for accessing glyph outlines, typically other libraries in the free software text rendering stack are responsible for text segmentation into runs, outline scaling and rasterizing, setting text on lines, and so on.
+## The WASM shaper's role in text layout
 
-Harfbuzz is therefore restricted to turning a buffer of codepoints for a segmented run of the same script, language, font, and variation settings, into glyphs and positioning them. This is also all that you can do with the WASM shaper; you can influence the process of mapping a string of characters into an array of glyphs, you can determine how those glyphs are positioned and their advance widths, but you cannot manipulate outlines, variations, line breaks, or affect text layout between texts of different font, variation, language, script or OpenType feature selection.
+The caller segments text into runs and supplies the font, variation settings, script, language, direction, and features for each run. The shaping program receives the run's Unicode codepoints and produces glyph IDs, cluster values, advances, and offsets.
+
+The program can read glyph outlines at the current variation settings to calculate glyph positions. Line breaking and drawing the resulting glyphs belong to the surrounding layout and rendering software.
 
 ## The WASM shaper interface
 
-The WASM code inside a font is expected to export a function called `shape` which takes five int32 arguments and returns an int32 status value. (Zero for failure, any other value for success.) Three of the five arguments are tokens which can be passed to the API functions exported to your WASM code by the host shaping engine:
+The font's shaping program exports a function called `shape` which takes five int32 arguments and returns an int32 status value (zero for failure, any other value for success). It receives these arguments in order.
 
-* A *shape plan* token, which can largely be ignored.
+* The value returned by the program's optional `shape_plan_create` function, or zero if it has none.
 * A *font* token.
 * A *buffer* token.
 * A *feature* array.
@@ -58,7 +60,7 @@ The `cluster` field is used to glyphs in the output glyph stream back to charact
 
 * The `feature_t` array
 
-To communicate user-selected OpenType features to the user-defined WASM shaper, the host shaping engine passes an array of feature structures:
+The host shaping engine passes user-selected OpenType features to the shaping program in an array of feature structures.
 
 | type | field | description|
 | - | - | - |
@@ -69,7 +71,7 @@ To communicate user-selected OpenType features to the user-defined WASM shaper, 
 
 ## API functions available
 
-To assist the shaping code in mapping codepoints to glyphs, the WASM shaper exports the following functions. Note that these are the low level API functions; WASM authors may prefer to use higher-level abstractions around these functions, such as the `harfbuzz-wasm` Rust crate provided by Harfbuzz.
+The WASM shaper provides the following functions to the shaping program. Authors can call them directly or use a wrapper such as the `harfbuzz-wasm` Rust crate.
 
 ### Sub-shaping
 
@@ -85,7 +87,7 @@ bool shape_with(
 )
 ```
 
-Run another shaping engine's shaping process on the given font and buffer. The only shaping engine guaranteed to be available is `ot`, the OpenType shaper, but others may also be available. This allows the WASM author to process a buffer "normally", before further manipulating it.
+Run the named shaper on the given font and buffer. For example, a shaping program can call `shape_with` with `"ot"` to apply OpenType shaping, then adjust the resulting glyph positions.
 
 * `feature_copy_contents` / `features_free`
 
@@ -466,9 +468,9 @@ These limits cover the calls Harfbuzz makes into a module and the functions abov
 
 To build without these limits, and run such modules too, define `HB_NO_WASM_BUDGET`, for example with `-Dcpp_args=-DHB_NO_WASM_BUDGET`. Harfbuzz then builds against a runtime without instruction metering too, and lets the runtime use a JIT compiler if it has one, which is several times faster. Only do this if every font you load is one you trust.
 
-## How to write a shaping engine in Rust
+## How to write a shaping program in Rust
 
-You may write shaping engines in any language supported by WASM, by conforming to the API described above, but Rust is particularly easy, and we have one of those high-level interface wrappers which makes the process easier. Here are the steps to create an example shaping engine in Rust: (These examples can also be found in [their own reposotry](https://github.com/harfbuzz/harfbuzz-wasm-examples))
+You can write a shaping program in any language that compiles to WebAssembly and can use the interface above. The following Rust examples use the `harfbuzz-wasm` crate to access the font and buffer. [Example programs](https://github.com/harfbuzz/harfbuzz-wasm-examples)
 
 * First, install wasm-pack, which helps us to generate optimized WASM files. It writes some Javascript bridge code that we don't need, but it makes the build and deployment process much easier:
 
@@ -482,7 +484,7 @@ $ cargo install wasm-pack
 $ cargo new --lib hello-wasm
 ```
 
-* We need the target to be a dynamic library, and we're going to use `bindgen` to export our Rust function to WASM, so let's put these lines in the `Cargo.toml`. The Harfbuzz sources contain a Rust crate which makes it easy to create the shaper, so we'll specify that as a dependency as well:
+* We need the target to be a dynamic library, and we're going to use `bindgen` to export our Rust function to WASM. Add these lines to `Cargo.toml`, including the path to the `harfbuzz-wasm` crate in the HarfBuzz sources.
 
 ```toml
 [lib]
@@ -499,7 +501,7 @@ harfbuzz-wasm = { path = "your-harfbuzz-source/src/wasm/rust/harfbuzz-wasm"}
 rustflags = ["-C", "link-arg=--import-undefined"]
 ```
 
-* And now we'll create our shaper code. In `src/lib.rs`:
+* Define the shaping program's entry point in `src/lib.rs`.
 
 ```rust
 use wasm_bindgen::prelude::*;
@@ -510,9 +512,9 @@ pub fn shape(_shape_plan:u32, font_ref: u32, buf_ref: u32, _features: u32, _num_
 }
 ```
 
-This exports a shaping function which takes four arguments, tokens representing the shaping plan, the font and the buffer, and returns a status value. We can pass these tokens back to Harfbuzz in order to use its native functions on the font and buffer objects. More on native functions later - let's get this shaper compiled and added into a font:
+This exports the five-argument `shape` function described above. The example returns success and leaves the buffer as it received it.
 
-* To compile the shaper, run `wasm-pack build --target nodejs`:
+* To compile the program, run `wasm-pack build --target nodejs`.
 
 ```
 INFO]: 🎯  Checking for the Wasm target...
@@ -543,9 +545,9 @@ And now we can run it!
 [cent=0|sterling=1|fraction=2]
 ```
 
-(The `--shapers=wasm` isn't necessary, as any font with a `Wasm` table will be sent to the WASM shaper if it's enabled, but it proves the point.)
+Here `--shapers=wasm` selects the WASM shaper explicitly.
 
-Congratulations! Our shaper did nothing, but in Rust! Now let's do something - it's time for the Hello World of WASM shaping.
+The glyph IDs in this output are the original codepoints. The program returned before replacing them with glyph IDs from the font.
 
 * To say hello world, we're going to have to use a native function.
 
@@ -569,7 +571,7 @@ Hello from Rust!
 [cent=0|sterling=1|fraction=2]
 ```
 
-Now let's start to do some actual, you know, *shaping*. The first thing a shaping engine normally does is (a) map the items in the buffer from Unicode codepoints into glyphs in the font, and (b) set the advance width of the buffer items to the default advance width for those glyphs. We're going to need to interrogate the font for this information, and write back to the buffer. Harfbuzz provides us with opaque pointers to the memory for the font and buffer, but we can turn those into useful Rust structures using the `harfbuzz-wasm` crate again:
+This program maps each Unicode codepoint to its nominal glyph and sets the glyph's horizontal advance. The `harfbuzz-wasm` crate wraps the font and buffer tokens in Rust types.
 
 ```rust
 use wasm_bindgen::prelude::*;
@@ -591,7 +593,7 @@ pub fn shape(_shape_plan:u32, font_ref: u32, buf_ref: u32, _features: u32, _num_
 
 The `GlyphBuffer`, unlike in Harfbuzz, combines positioning and information in a single structure, to save you having to zip and unzip all the time. It also takes care of marshalling the buffer back to Harfbuzz-land; when a GlyphBuffer is dropped, it writes its contents back through the reference into Harfbuzz's address space. (If you want a different representation of buffer items, you can have one: `GlyphBuffer` is implemented as a `Buffer<Glyph>`, and if you make your own struct which implements the `BufferItem` trait, you can make a buffer out of that instead.)
 
-One easy way to write your own shapers is to make use of OpenType shaping for the majority of your shaping work, and then make changes to the pre-shaped buffer afterwards. You can do this using the `Font.shape_with` method. Run this on a buffer reference, and then construct your `GlyphBuffer` object afterwards:
+A shaping program can also delegate to the OpenType shaper. Call `Font.shape_with` on the buffer first, then construct a `GlyphBuffer` to read and adjust the result.
 
 ```rust
 use harfbuzz_wasm::{Font, GlyphBuffer};
@@ -619,4 +621,16 @@ pub fn shape(_shape_plan:u32, font_ref: u32, buf_ref: u32, _features: u32, _num_
 }
 ```
 
-See the documentation for the `harfbuzz-wasm` crate for all the other
+The Rust wrappers for the other host functions are in the [`harfbuzz-wasm` crate](../src/wasm/rust/harfbuzz-wasm/src/lib.rs).
+
+## Design rationale
+
+OpenType's most general encoding for contextual and chained contextual rules, Format 3, lets each position match an arbitrary set of glyphs. It encodes one rule per subtable. When many rules begin with the same sequence of glyph sets, each subtable describes that prefix again and a shaper may test it repeatedly. Reverse-chaining single substitution has a similar cost. In Gulzar 1.002, GSUB lookup 90 (`DotAvoidance_reverse_top`) contains 3,625 reverse-chaining subtables. Between them they test just five distinct input glyphs, each in a context of one preceding and two following glyphs. [OpenType contextual formats](https://learn.microsoft.com/en-us/typography/opentype/spec/chapter2#common-formats-for-contextual-lookup-subtables) · [Gulzar font](../perf/fonts/Gulzar-Regular.ttf)
+
+A trie can share prefixes across rules while preserving which matching rule takes precedence. Adding transitions back to earlier states gives a more general finite-state machine. Apple Advanced Typography already uses state machines in `morx` and `kerx`, with one entry in the state array for every combination of state and glyph class. A compiler could encode the transitions sparsely. It could also compile the same rules directly into tests and branches, as the Ragel state-machine compiler does. [AAT state tables](https://developer.apple.com/fonts/TrueType-Reference-Manual/RM06/Chap6Tables.html) · [Ragel](https://www.colm.net/open-source/ragel/)
+
+With a fixed set of actions, a more compact matcher still leaves the font author choosing among the actions the format defines. Targeting WebAssembly lets the author write the action itself and compile it with an existing toolchain. A Nastaliq program, for instance, can measure the outlines around a dot and calculate how far to move it. The same calculation works when a designer changes the dot size. [Nastaliq example](https://typo.social/@simoncozens/117717496365329390)
+
+Some fonts also use glyphs as working storage. In Noto Sans Duployan 3.002, shaping a single U+1BC02 DUPLOYAN LETTER P produces 84 glyphs. Only the letter has an outline. The font uses sequences of digit glyphs to carry position information through successive lookups. A shaping program can keep those numbers in variables and write the resulting advances and offsets to the buffer. [Noto Sans Duployan font](../perf/fonts/NotoSansDuployan-Regular.otf)
+
+Font authors can introduce algorithms that use the existing shaping interface without waiting for a new lookup type. An algorithm that needs a new kind of output, such as a variation coordinate for an individual output glyph, still needs support from the host and renderer.

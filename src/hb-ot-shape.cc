@@ -95,12 +95,22 @@ hb_ot_shape_planner_t::hb_ot_shape_planner_t (hb_face_t                     *fac
 
 void
 hb_ot_shape_planner_t::compile (hb_ot_shape_plan_t           &plan,
-				const hb_ot_shape_plan_key_t &key)
+				const hb_shape_plan_key_t    &key)
 {
   plan.props = props;
   plan.last_language.set_relaxed (props.language);
   plan.shaper = shaper;
-  map.compile (plan.map, key);
+  map.compile (plan.map, key.ot);
+
+  /* Automatic per-glyph masks must respect explicit global feature values. */
+  plan.user_global_mask = 0;
+  for (unsigned i = 0; i < key.num_user_features; i++)
+  {
+    const auto &feature = key.user_features[i];
+    if (feature.start == HB_FEATURE_GLOBAL_START && feature.end == HB_FEATURE_GLOBAL_END)
+      plan.user_global_mask |= plan.map.get_mask (feature.tag);
+  }
+
 #ifndef HB_NO_AAT_SHAPE
   if (apply_morx)
     aat_map.compile (plan.aat_map);
@@ -110,7 +120,11 @@ hb_ot_shape_planner_t::compile (hb_ot_shape_plan_t           &plan,
   plan.frac_mask = plan.map.get_1_mask (HB_TAG ('f','r','a','c'));
   plan.numr_mask = plan.map.get_1_mask (HB_TAG ('n','u','m','r'));
   plan.dnom_mask = plan.map.get_1_mask (HB_TAG ('d','n','o','m'));
-  plan.has_frac = plan.frac_mask || (plan.numr_mask && plan.dnom_mask);
+  bool has_frac = plan.frac_mask || (plan.numr_mask && plan.dnom_mask);
+  plan.frac_mask &= ~plan.user_global_mask;
+  plan.numr_mask &= ~plan.user_global_mask;
+  plan.dnom_mask &= ~plan.user_global_mask;
+  plan.has_frac = has_frac && (plan.frac_mask || plan.numr_mask || plan.dnom_mask);
 #endif
 
   plan.rtlm_mask = plan.map.get_1_mask (HB_TAG ('r','t','l','m'));
@@ -130,6 +144,15 @@ hb_ot_shape_planner_t::compile (hb_ot_shape_plan_t           &plan,
 #endif
 
   bool has_gpos_kern = plan.map.get_feature_index (1, kern_tag) != HB_OT_LAYOUT_NO_FEATURE_INDEX;
+  if (!has_gpos_kern)
+  {
+    hb_tag_t required_tag;
+    has_gpos_kern = hb_ot_layout_language_get_required_feature (face, HB_OT_TAG_GPOS,
+								map.langsys.script_index[1],
+								map.langsys.language_index[1],
+								nullptr, &required_tag) &&
+		    required_tag == kern_tag;
+  }
   bool disable_gpos = plan.shaper->gpos_tag &&
 		      plan.shaper->gpos_tag != plan.map.chosen_script[1];
 
@@ -230,7 +253,7 @@ hb_ot_shape_plan_t::init0 (hb_face_t                     *face,
 				key->user_features,
 				key->num_user_features);
 
-  planner.compile (*this, key->ot);
+  planner.compile (*this, *key);
 
   if (shaper->data_create)
   {
@@ -310,6 +333,12 @@ horizontal_features[] =
   {HB_TAG('l','i','g','a'), F_GLOBAL},
   {HB_TAG('r','c','l','t'), F_GLOBAL},
 };
+
+static inline unsigned int
+hb_ot_shape_feature_value (const hb_feature_t &feature)
+{
+  return feature.value <= HB_OT_MAP_MAX_VALUE ? feature.value : 0;
+}
 
 static void
 hb_ot_shape_collect_features (hb_ot_shape_planner_t *planner,
@@ -392,7 +421,7 @@ hb_ot_shape_collect_features (hb_ot_shape_planner_t *planner,
     map->add_feature (feature->tag,
 		      (feature->start == HB_FEATURE_GLOBAL_START &&
 		       feature->end == HB_FEATURE_GLOBAL_END) ?  F_GLOBAL : F_NONE,
-		      feature->value);
+		      hb_ot_shape_feature_value (*feature));
   }
 
   if (planner->shaper->override_features)
@@ -706,6 +735,9 @@ hb_ot_shape_setup_masks_fraction (const hb_ot_shape_context_t *c)
     post_mask = c->plan->numr_mask | c->plan->frac_mask;
   }
 
+  /* Two digit runs, the slash, and the concat boundary must fit in the
+   * buffer's 255-glyph flagging limit. */
+  constexpr unsigned MAX_FRACTION_DIGITS = 126;
   unsigned int count = buffer->len;
   hb_glyph_info_t *info = buffer->info;
   for (unsigned int i = 0; i < count; i++)
@@ -713,22 +745,21 @@ hb_ot_shape_setup_masks_fraction (const hb_ot_shape_context_t *c)
     if (info[i].codepoint == 0x2044u) /* FRACTION SLASH */
     {
       unsigned int start = i, end = i + 1;
-      while (start &&
+      while (start && i - start < MAX_FRACTION_DIGITS &&
 	     _hb_glyph_info_get_general_category (&info[start - 1]) ==
 	     HB_UNICODE_GENERAL_CATEGORY_DECIMAL_NUMBER)
 	start--;
-      while (end < count &&
+      while (end < count && end - (i + 1) < MAX_FRACTION_DIGITS &&
 	     _hb_glyph_info_get_general_category (&info[end]) ==
 	     HB_UNICODE_GENERAL_CATEGORY_DECIMAL_NUMBER)
 	end++;
+      /* Include the boundary after the run in input order. */
+      if (buffer->props.direction == c->target_direction)
+        buffer->unsafe_to_concat (start, end < count ? end + 1 : end);
+      else
+        buffer->unsafe_to_concat (start ? start - 1 : 0, end);
       if (start == i || end == i + 1)
-      {
-        if (start == i)
-	  buffer->unsafe_to_concat (start, start + 1);
-	if (end == i + 1)
-	  buffer->unsafe_to_concat (end - 1, end);
-	continue;
-      }
+        continue;
 
       buffer->unsafe_to_break (start, end);
 
@@ -789,7 +820,7 @@ hb_ot_shape_setup_masks (const hb_ot_shape_context_t *c)
 	order = buffer->get_cluster_order ();
 	check_order = false;
       }
-      buffer->set_masks (feature.value << shift, mask, feature.start, feature.end, order);
+      buffer->set_masks (hb_ot_shape_feature_value (feature) << shift, mask, feature.start, feature.end, order);
     }
   }
 }

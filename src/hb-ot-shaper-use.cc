@@ -240,9 +240,10 @@ setup_topographical_masks (const hb_ot_shape_plan_t *plan,
   hb_mask_t masks[4], all_masks = 0;
   for (unsigned int i = 0; i < 4; i++)
   {
-    masks[i] = plan->map.get_1_mask (use_topographical_features[i]);
-    if (masks[i] == plan->map.get_global_mask ())
-      masks[i] = 0;
+    unsigned int shift;
+    bool is_global;
+    hb_mask_t mask = plan->map.get_mask (use_topographical_features[i], &shift, &is_global);
+    masks[i] = mask && !is_global ? 1u << shift : 0;
     all_masks |= masks[i];
   }
   if (!all_masks)
